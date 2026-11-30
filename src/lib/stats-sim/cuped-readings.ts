@@ -1,6 +1,5 @@
-// What The Noise Problem's tare scale reads, day by day: the measured lift (B - A) and its 95%
-// interval, raw and CUPED-adjusted, straight from one seeded run of the page's live experiment.
-// Pure: no renderer, no DOM.
+// What one seeded run of The Noise Problem's live experiment reads, day by day: the measured lift
+// (B - A) and its 95% interval, raw and CUPED-adjusted ("tared"). Pure: no renderer, no DOM.
 import { runCupedExperiment, type CupedExperimentConfig } from "./cuped-experiment";
 
 export interface Reading {
@@ -20,21 +19,20 @@ export interface DayReading {
 	cuped: Reading;
 }
 
-export interface ScaleReadings {
+export interface RunReadings {
 	config: CupedExperimentConfig;
 	days: DayReading[];
 	/** The lift the simulation actually applied to B. */
 	trueLift: number;
-	/** The dial runs from -dialMax to +dialMax points: wide enough for every interval, raw or CUPED. */
-	dialMax: number;
-	/** Minor ticks every tickStep points, numbers every labelStep. */
+	/** A shared lift axis from -axisMax to +axisMax points: wide enough for every interval, raw or CUPED. */
+	axisMax: number;
+	/** Axis labels every tickStep points. */
 	tickStep: number;
-	labelStep: number;
 }
 
-const LABEL_STEP = 4;
+const TICK_STEP = 4;
 
-export function buildScaleReadings(config: CupedExperimentConfig): ScaleReadings {
+export function buildRunReadings(config: CupedExperimentConfig): RunReadings {
 	const result = runCupedExperiment(config);
 	const reading = (lift: number, low: number | null, high: number | null, p: number | null, day: number): Reading => {
 		if (low === null || high === null || p === null) throw new Error(`No interval on day ${day}`);
@@ -51,9 +49,8 @@ export function buildScaleReadings(config: CupedExperimentConfig): ScaleReadings
 		config,
 		days,
 		trueLift: config.true_lift,
-		dialMax: Math.ceil(extent / LABEL_STEP) * LABEL_STEP,
-		tickStep: 1,
-		labelStep: LABEL_STEP,
+		axisMax: Math.ceil(extent / TICK_STEP) * TICK_STEP,
+		tickStep: TICK_STEP,
 	};
 }
 

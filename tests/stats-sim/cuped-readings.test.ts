@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildScaleReadings, excludesZero, intervalWidth } from "../../src/lib/stats-sim/cuped-readings";
-import { HERO_SEED, LIVE_EXPERIMENT_DEFAULTS } from "../../src/lib/stats-sim/cuped-defaults";
+import { buildRunReadings, excludesZero, intervalWidth } from "../../src/lib/stats-sim/cuped-readings";
+import { TARE_SEED, LIVE_EXPERIMENT_DEFAULTS } from "../../src/lib/stats-sim/cuped-defaults";
 import { runCupedExperiment } from "../../src/lib/stats-sim/cuped-experiment";
 
-const config = { ...LIVE_EXPERIMENT_DEFAULTS, seed: HERO_SEED };
-const readings = buildScaleReadings(config);
+const config = { ...LIVE_EXPERIMENT_DEFAULTS, seed: TARE_SEED };
+const readings = buildRunReadings(config);
 
-describe("buildScaleReadings (the hero run)", () => {
+describe("buildRunReadings (seed 1)", () => {
 	it("reads every day of the live experiment's run, raw and CUPED", () => {
 		const experiment = runCupedExperiment(config);
 		expect(readings.days).toHaveLength(config.days);
@@ -37,11 +37,11 @@ describe("buildScaleReadings (the hero run)", () => {
 		}
 	});
 
-	it("sizes the dial to hold every interval, in whole labeled steps", () => {
+	it("sizes the shared axis to hold every interval, in whole labeled steps", () => {
 		const widest = Math.max(...readings.days.flatMap((d) => [d.raw.low, d.raw.high, d.cuped.low, d.cuped.high].map(Math.abs)));
-		expect(readings.dialMax).toBeGreaterThanOrEqual(widest);
-		expect(readings.dialMax % readings.labelStep).toBe(0);
-		expect(readings.dialMax).toBe(12);
+		expect(readings.axisMax).toBeGreaterThanOrEqual(widest);
+		expect(readings.axisMax % readings.tickStep).toBe(0);
+		expect(readings.axisMax).toBe(12);
 		expect(readings.trueLift).toBe(4);
 	});
 

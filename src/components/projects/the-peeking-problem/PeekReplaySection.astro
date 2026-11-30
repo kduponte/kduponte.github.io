@@ -1,0 +1,155 @@
+---
+/**
+ * The page's hook: "Would you have stopped?" One A/B test at a time, replayed the way a product
+ * manager sees it, one new p-value each morning, and the reader decides whether to stop and ship.
+ * Every run is a real trial of the page's own peeking study (seeds 1 to 20, in order, at the
+ * study's default settings), and every one has no true difference, which the reveal says. Unlike
+ * the live experiment further down, nothing here is adjustable, the reader paces it, and the truth
+ * starts hidden.
+ *
+ * Markup and first render here; behavior in src/scripts/peeking-problem/peek-replay.ts.
+ */
+import Band from "../../editorial/Band.astro";
+import { publishedPeekReplay } from "../../../lib/stats-sim/peek-replay";
+import { PUBLISHED_DEFAULTS, rateLabel } from "../../../lib/stats-sim/peeking-published";
+import { chartSvg, describeDay, pct, stripHtml, tableHtml, tallyWords, type ReplayRunData, type ReplaySettings, type ReplayState } from "../../../lib/stats-sim/peek-replay-view";
+
+const data = publishedPeekReplay();
+const { config, alpha, days } = data;
+const settings: ReplaySettings = { alpha, days, pMin: 0.001 };
+const runs: ReplayRunData[] = data.runs.map((r) => ({ seed: r.seed, p: r.p }));
+const n = runs.length;
+const state: ReplayState = { index: 0, day: 1, shipped: null, revealed: false };
+const d0 = describeDay(runs[0], state, n, settings);
+const outcomes = runs.map(() => undefined);
+
+const share = data.crossedCount / n;
+const finalShare = data.finalCount / n;
+const study = PUBLISHED_DEFAULTS.frequentist;
+const BAR_MAX = Math.max(0.3, Math.ceil(Math.max(share, study.anyDay) * 10) / 10);
+const w = (v: number) => `${((v / BAR_MAX) * 100).toFixed(1)}%`;
+const bars = [
+	{ label: `These ${n} runs, peeking daily`, value: share, text: `${data.crossedCount} of ${n} · ${pct(share)}`, peek: true },
+	{ label: `These ${n} runs, day ${days} only`, value: finalShare, text: `${data.finalCount} of ${n} · ${pct(finalShare)}`, peek: false },
+	{ label: "The full study, peeking daily", value: study.anyDay, text: rateLabel(study.anyDay), peek: true },
+	{ label: `The full study, day ${days} only`, value: study.finalDay, text: rateLabel(study.finalDay), peek: false },
+];
+
+// One string, so no space between an expression and the words around it can be lost.
+const footnote =
+	`<strong class="text-ink">Every point is real:</strong> a daily p-value from this page's own simulation, at the peeking study's ` +
+	`default settings: revenue per user (${pct(config.true_rate)} of visitors spend, $${config.avg_revenue_per_spender} on average), ` +
+	`${config.visitors_per_day.toLocaleString("en-US")} visitors per arm per day, and a two-sided z-test on the cumulative data each day, ` +
+	`at α = ${alpha}. Every run has no true difference between A and B. Run <em>i</em> is the study's trial <em>i</em>: seeds ` +
+	`${runs[0].seed} to ${runs[n - 1].seed}, in order, none skipped. Across all ${n}, someone who checks daily and ships at the first ` +
+	`p under ${alpha} ships ${data.crossedCount} (${pct(share)}); checking once on day ${days} ships ${data.finalCount} (${pct(finalShare)}). ` +
+	`The full peeking study further down, at the same settings: ${rateLabel(study.anyDay)} and ${rateLabel(study.finalDay)}. ` +
+	`The chart's height is a log scale, so dips under ${alpha} show. Between peeks the line just joins the days; there's no data in between.`;
+---
+
+<section id="would-you-stop" aria-labelledby="would-you-stop-title" class="scroll-mt-24">
+	<!-- The ripple centers on the band's left edge, behind the control card, clear of the intro text. -->
+	<Band tone="grey" cx={0} class="-mt-[3px]">
+		<h2 id="would-you-stop-title" class="font-anton text-4xl md:text-5xl">Would you have stopped?</h2>
+		<p class="mt-3 max-w-[65ch] text-base leading-relaxed text-ink-soft">
+			An A/B test, replayed the way a product manager sees it: one new p-value each morning, for a test planned to run {days} days. Under {alpha} is the
+			usual bar for calling a winner. Check in day by day and ship whenever you'd be convinced, then reveal what was really going on. There are {n} tests
+			to get through.
+		</p>
+
+		<div
+			data-replay
+			data-runs={JSON.stringify(runs)}
+			data-alpha={alpha}
+			data-days={days}
+			data-pmin={settings.pMin}
+			class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12"
+		>
+			<div class="lg:col-span-4">
+				<div class="raw-box rounded-2xl bg-paper p-5 lg:sticky lg:top-24">
+					<div aria-live="polite" data-r-status>
+						<p class="font-mono text-[10px] uppercase leading-tight" data-r-eyebrow>{d0.eyebrow}</p>
+						<div class="mt-2 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+							<p class="font-anton whitespace-nowrap text-[2.2rem] leading-none sm:text-[2.6rem]">
+								Day <span data-r-day>1</span><span class="ml-1 text-xl">of {days}</span>
+							</p>
+							<p class="font-anton whitespace-nowrap text-[2.2rem] leading-none sm:text-[2.6rem]">p = <span data-r-p>{d0.p}</span></p>
+						</div>
+						<p class="label-chip mt-2" data-r-chip>{d0.chip}</p>
+						<p class="mt-3 text-[14px] font-semibold leading-snug" data-r-prompt>{d0.prompt}</p>
+					</div>
+
+					<!-- Day controls; once the run is over they give way to Next run below. -->
+					<div data-r-controls>
+						<div class="mt-4 flex flex-wrap gap-2">
+							<button type="button" data-r-next-day class="btn btn-sm">Next day →</button>
+							<button type="button" data-r-ff class="btn btn-sm btn-ghost" aria-pressed="false">Fast-forward</button>
+							<button type="button" data-r-ship class="btn btn-sm" aria-disabled="true" aria-describedby="replay-ship-hint">Stop and ship</button>
+							<button type="button" data-r-reveal class="btn btn-sm btn-ghost">Reveal</button>
+						</div>
+						<p id="replay-ship-hint" class="mt-2 text-[12px] leading-snug text-ink-soft">
+							Stop and ship works on any day p is under {alpha}. Fast-forward runs ahead and pauses on each of those days.
+						</p>
+					</div>
+
+					<div data-r-revealed hidden class="mt-4 border-t-2 border-ink pt-4">
+						<p class="text-[14px] font-semibold leading-snug" data-r-truth></p>
+						<p class="mt-2 rounded-lg border-2 border-ink bg-grey px-3 py-2 text-[13px] font-semibold leading-snug" data-r-you></p>
+						<p class="mt-2 text-[13px] leading-snug" data-r-planned></p>
+						<button type="button" data-r-next-run class="btn btn-sm mt-3">Next run →</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="lg:col-span-8">
+				<div class="flex flex-wrap items-center justify-between gap-3">
+					<p class="font-mono text-[10px] uppercase">Daily p-value · log scale · run so far</p>
+					<button type="button" data-vg-table-toggle class="btn btn-sm btn-ghost" aria-pressed="false">View as table</button>
+				</div>
+				<div class="mt-3 rounded-xl border-2 border-ink bg-paper p-3">
+					<div data-vg-chart data-r-chart set:html={chartSvg(runs[0], state, settings)} />
+					<div data-vg-table data-r-table class="overflow-x-auto" set:html={tableHtml(runs[0], state, settings)} />
+					<ul class="mt-2 flex flex-wrap gap-1.5 text-[10px]" aria-label="Key">
+						<li class="label-chip border-ink"><span aria-hidden="true">○</span> p at or over {alpha}</li>
+						<li class="label-chip border-ink"><span aria-hidden="true">◆</span> p under {alpha}: could ship</li>
+						<li class="label-chip border-dashed border-ink">Dashed: days after you stopped</li>
+					</ul>
+				</div>
+
+				<div class="mt-6" aria-live="polite" data-r-tally>
+					<p class="font-mono text-[10px] uppercase">The {n} runs · what a daily peeker would have shipped</p>
+					<ol class="mt-2 grid grid-cols-5 gap-1.5 sm:grid-cols-10" aria-label={`The ${n} runs, in order`} data-r-strip set:html={stripHtml(runs, outcomes, 0, settings)} />
+					<p class="mt-3 text-[14px] font-semibold leading-snug" data-r-tally-words>{tallyWords({ revealed: 0, youShipped: 0, peekShipped: 0, plannedShipped: 0 }, n)}</p>
+					<div data-r-bars hidden class="mt-4 rounded-xl border-2 border-ink bg-paper p-4">
+						<p class="font-mono text-[10px] uppercase">Shipped a change that did nothing · all {n} runs, and the study below</p>
+						<dl class="mt-3 grid grid-cols-1 gap-2.5">
+							{
+								bars.map((b) => (
+									<div>
+										<dt class="text-[12px] font-semibold leading-tight">{b.label}</dt>
+										<dd class="mt-1 flex items-center gap-2">
+											<span class="relative block h-3.5 flex-1">
+												<span
+													class:list={["absolute inset-y-0 left-0 rounded-sm border-2 border-ink", !b.peek && "bg-paper"]}
+													style={`width: ${w(b.value)};${b.peek ? " background: var(--season-ring-paper, #2a70c8);" : ""}`}
+												/>
+											</span>
+											<span class="font-mono w-28 shrink-0 whitespace-nowrap text-right text-[11px]">{b.text}</span>
+										</dd>
+									</div>
+								))
+							}
+						</dl>
+						<p class="mt-3 text-[12px] leading-snug text-ink-soft">
+							The bar promises {pct(alpha)}: a test with no real difference should call a winner 1 time in {Math.round(1 / alpha)}. Checking once on the
+							planned day keeps that promise; peeking daily and stopping at the first dip breaks it.
+						</p>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<p class="mt-8 max-w-[90ch] text-[13px] leading-relaxed text-ink-soft" set:html={footnote} />
+	</Band>
+	<script src="../../../scripts/peeking-problem/peek-replay.ts"></script>
+</section>

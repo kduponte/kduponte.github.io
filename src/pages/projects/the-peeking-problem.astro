@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import HeroSection from "../../components/projects/the-peeking-problem/HeroSection.astro";
+import PeekReplaySection from "../../components/projects/the-peeking-problem/PeekReplaySection.astro";
 import FoundationsSection from "../../components/projects/the-peeking-problem/FoundationsSection.astro";
 import CoreIdeaSection from "../../components/projects/the-peeking-problem/CoreIdeaSection.astro";
 import PriorPrimerSection from "../../components/projects/the-peeking-problem/PriorPrimerSection.astro";
@@ -10,6 +11,11 @@ import KeyFindings from "../../components/editorial/KeyFindings.astro";
 import Methodology from "../../components/editorial/Methodology.astro";
 import Limitations from "../../components/editorial/Limitations.astro";
 import NextSteps from "../../components/editorial/NextSteps.astro";
+import { PUBLISHED_DEFAULTS, inflationLabel, ratePercent, rateLabel } from "../../lib/stats-sim/peeking-published";
+
+// The revenue-per-user finding quotes the study at the settings its chart opens on; the study's band
+// quotes the same figures, so both read from one place.
+const { frequentist: rf, bayesian: rb, alwaysValid: ra } = PUBLISHED_DEFAULTS;
 ---
 
 <BaseLayout
@@ -17,6 +23,7 @@ import NextSteps from "../../components/editorial/NextSteps.astro";
 	description="What happens when you check your A/B test every day, and can anything actually fix it? A live simulation of the cost of peeking, and a real, provable construction that removes it."
 >
 	<HeroSection />
+	<PeekReplaySection />
 	<FoundationsSection />
 	<CoreIdeaSection />
 	<PriorPrimerSection />
@@ -111,12 +118,12 @@ import NextSteps from "../../components/editorial/NextSteps.astro";
 					{
 						label: "The same story holds for revenue per user, not just a clean conversion rate",
 						bars: [
-							{ label: "Frequentist, daily", value: 26.6 },
-							{ label: "Fixed Bayesian, daily", value: 32.7 },
-							{ label: "Always-valid, daily", value: 0.47 },
+							{ label: "Frequentist, daily", value: ratePercent(rf.anyDay) },
+							{ label: "Fixed Bayesian, daily", value: ratePercent(rb.anyDay) },
+							{ label: "Always-valid, daily", value: ratePercent(ra.anyDay) },
 						],
 						detail:
-							"Switch the metric to revenue per user (the default above: 1% of visitors spend anything at all, the rest right-skewed around a $50 average), at a realistic 500,000 visitors/day, and the pattern repeats almost exactly. Frequentist: 4.6% checking once, 26.6% checking every day (5.8x). Fixed Bayesian threshold: 5.5% to 32.7% (5.9x). Always-valid: 0.07% to 0.47%, staying in the same dramatically-lower regime it holds for a simple conversion rate. Zero-inflation and heavy skew change what the metric looks like, not whether checking every day inflates a threshold-based test, or whether a genuine Bayes factor resists it.",
+							`Switch the metric to revenue per user (the default above: 1% of visitors spend anything at all, the rest right-skewed around a $50 average), at a realistic 500,000 visitors/day, and the pattern repeats almost exactly. Frequentist: ${rateLabel(rf.finalDay)} checking once, ${rateLabel(rf.anyDay)} checking every day (${inflationLabel(rf)}). Fixed Bayesian threshold: ${rateLabel(rb.finalDay)} to ${rateLabel(rb.anyDay)} (${inflationLabel(rb)}). Always-valid: ${rateLabel(ra.finalDay)} to ${rateLabel(ra.anyDay)}, staying in the same dramatically-lower regime it holds for a simple conversion rate. Zero-inflation and heavy skew change what the metric looks like, not whether checking every day inflates a threshold-based test, or whether a genuine Bayes factor resists it.`,
 					},
 					{
 						label: "The core false-positive inflation barely moves across baseline rate or traffic volume",

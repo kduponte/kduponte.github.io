@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Box3, Vector3 } from "three";
+import { Box3, Mesh, Vector3 } from "three";
 import categories from "../../public/data/toyota-truck/failure_categories.json";
 import {
 	COMPRESSION_HEIGHT,
@@ -14,6 +14,7 @@ import {
 	systemCounts,
 } from "../../src/lib/three/engine-22re-data";
 import { CYLINDER_X, build22REEngine } from "../../src/lib/three/engine-22re-model";
+import { FACE, VIEW_DIR, pullOffset, yawToFace } from "../../src/scripts/three/subjects/engine";
 
 describe("22R-E geometry", () => {
 	it("gets Toyota's 2,366 cc from 92 x 89 mm and four cylinders", () => {
@@ -116,6 +117,37 @@ describe("build22REEngine", () => {
 		expect(CYLINDER_X[0] - CYLINDER_X[1]).toBeCloseTo(ENGINE.boreSpacingEstimate, 9);
 		// Neighboring bores must not overlap.
 		expect(ENGINE.boreSpacingEstimate).toBeGreaterThan(ENGINE.bore);
+	});
+
+	it("keeps each system's parts and their outlines together, so a system can be pulled out as one piece", () => {
+		for (const { key } of ENGINE_SYSTEMS) {
+			const g = engine.systemGroups[key];
+			for (const mesh of engine.systems[key]) expect(mesh.parent).toBe(g);
+			// Every part's outline shell (a separate mesh) sits in the same group, at the same pose.
+			const shells = g.children.filter((c) => !engine.parts.includes(c as Mesh));
+			for (const shell of shells) {
+				const twin = engine.systems[key].find((m) => m.position.equals(shell.position));
+				expect(twin, key).toBeDefined();
+				expect(shell.rotation.equals(twin!.rotation), key).toBe(true);
+			}
+		}
+	});
+
+	it("turns each system's side toward the camera, and pulls it out toward the viewer", () => {
+		const cam = new Vector3(VIEW_DIR.x, 0, VIEW_DIR.z).normalize();
+		for (const { key } of ENGINE_SYSTEMS) {
+			const yaw = yawToFace(key, -1.9);
+			// Never more than half a turn from where it starts.
+			expect(Math.abs(yaw + 1.9)).toBeLessThanOrEqual(Math.PI + 1e-9);
+			const [fx, fz] = FACE[key];
+			const side = new Vector3(fx, 0, fz).normalize().applyAxisAngle(new Vector3(0, 1, 0), yaw);
+			expect(side.dot(cam), key).toBeCloseTo(1, 6);
+			// Fully out, it has moved 9 cm along that side and lifted 2 cm; home, it hasn't moved.
+			const [x, y, z] = pullOffset(key, 1);
+			expect(Math.hypot(x, z)).toBeCloseTo(0.09, 6);
+			expect(y).toBeCloseTo(0.02, 6);
+			expect(pullOffset(key, 0).map(Math.abs)).toEqual([0, 0, 0]);
+		}
 	});
 
 	it("disposes without throwing", () => {

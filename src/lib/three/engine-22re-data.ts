@@ -134,7 +134,7 @@ export const ENGINE_SYSTEMS: SystemInfo[] = [
 		parts: "alternator, starter, distributor and plug wires",
 		note: "These threads cover the whole truck's wiring, not only the engine's.",
 	},
-	{ key: "fuel", category: "Fuel / carburetor / EFI", label: "Fuel / EFI", parts: "intake plenum, throttle body, injectors and fuel rail" },
+	{ key: "fuel", category: "Fuel / carburetor / EFI", label: "Fuel / EFI", parts: "intake plenum, throttle body, injectors, fuel rail, pressure regulator and cold-start injector" },
 	{ key: "cooling", category: "Cooling / overheating", label: "Cooling", parts: "water pump, fan, thermostat housing and upper hose" },
 	{ key: "ac", category: "AC / climate control", label: "AC", parts: "AC compressor", note: "AC was an option; not every truck has one." },
 	{ key: "timing", category: "Timing chain", label: "Timing chain", parts: "timing chain cover (the single-row chain and its plastic guides sit behind it)" },

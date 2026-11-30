@@ -28,8 +28,8 @@ Part numbers are for my EFI 22R-E short bed (RN80); prices are what the catalogs
 | Part | Toyota part | Aftermarket | Need |
 |---|---|---|---|
 | Fuel tank | 77001-35967 ($175) | Spectra TO9B, Dorman 576-214 (~$177) | Yes |
-| In-tank fuel pump | 23221-46010 ($274) | Bosch 69656 (~$173, with strainer) | Strongly recommended |
-| Pump strainer, hose, cushion, gasket | 23217-11020, 23239-16010, 23249-74610, 77169-14010 | Carter STS49 strainer | Yes, with a new pump |
+| In-tank fuel pump | 23221-46010 ($274) | Delphi FE0486 (\~$18, no strainer), Bosch 69656 (\~$173, with strainer) | Strongly recommended |
+| Pump strainer, hose, cushion, gasket | 23217-11020, 23239-16010, 23249-74610, 77169-14010 | Carter STS49 or Spectra STR17 strainer (~$2–4); the Delphi comes with its own hose, clamps and seals | Yes, with a new pump |
 | Fuel gauge sender and gasket | 83320-80174 (back-ordered) | Liland SUTO66; Spectra LO14 gasket set | Only if the gauge reads wrong or it's rusted |
 | Filler neck | 77201-35360 | Dorman 577-373, Spectra FN954 (~$46–60) | Likely; it rusts too |
 | Filler-to-tank hose | 77213-35220 | Spectra FNH132 (~$34) | Yes |
@@ -40,6 +40,8 @@ Part numbers are for my EFI 22R-E short bed (RN80); prices are what the catalogs
 | Steel supply and return lines | 77251-3D010, 77255-35550 (supply line discontinued) | Bend new nickel-copper lines | Only if rusted |
 | Tank mounting bolts | — | Metric hardware | Recommended; the old ones tend to snap |
 | Tank skid plate | 77161-35050 (built before 08/91) or -35051 ($44) | — | Reuse if it's sound |
+
+**The pump:** I'm looking at the Delphi FE0486. RockAuto lists it for the 1991 Pickup 2.4L ([RockAuto](https://www.rockauto.com/en/catalog/toyota,1991,pickup,2.4l+l4,1277861,fuel+&+air,fuel+pump,6256)), it's rated for 44 psi ([NAPA](https://www.napaonline.com/en/p/DFPFE0486)), and it's about a tenth of the Bosch's price. The strainer isn't in the box, so a Carter STS49 or Spectra STR17 goes in the same order ([RockAuto](https://www.rockauto.com/en/catalog/toyota,1991,pickup,2.4l+l4,1277861,fuel+&+air,fuel+pump+strainer,6212)).
 
 Two things surprised me. The tank has no straps: it bolts to the frame crossmembers (about six bolts) with a skid plate under it. And on the 22R-E the fuel filter isn't on the frame, it's bolted to the engine block on the passenger side, under the intake. All of the Toyota numbers come from [Toyota's fuel injection diagram](https://www.toyotapartsdeal.com/parts-list/1991-toyota-pickup-2_wheel_drive/engine_fuel_tool/fuel_injection_system.html) and tank diagram.
 

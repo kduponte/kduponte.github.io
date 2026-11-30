@@ -1,0 +1,100 @@
+---
+/**
+ * The page's hook: one run of the live experiment read a day at a time, raw, then tared. Every bar
+ * is a real reading from runCupedExperiment (seed 1 at the live experiment's opening settings); Tare
+ * is the CUPED adjustment the live experiment computes. Unlike the live experiment further down,
+ * nothing here is adjustable: it's one run, stepped through, with the tared reading hidden until
+ * you press Tare.
+ *
+ * Markup and first render here; behavior in src/scripts/the-noise-problem/tare-steps.ts.
+ */
+import Band from "../../editorial/Band.astro";
+import { chartHtml, describeDay, num, signed, tableHtml, TARE_CONFIG, tareReadings, widthRatioRange } from "../../../lib/stats-sim/tare-steps";
+
+const readings = tareReadings();
+const v0 = describeDay(readings, 0, false);
+const { correlation, visitors_per_day, true_lift, days, seed } = TARE_CONFIG;
+const ratio = widthRatioRange(readings.days);
+const predicted = Math.sqrt(1 - correlation * correlation);
+// One string, so no space between an expression and the words around it can be lost.
+const footnote =
+	`<strong class="text-ink">Every bar is real:</strong> one run of this page's own simulation at the live experiment's opening settings, ` +
+	`seed ${seed}, the first seed, not picked for how it came out. Tare is CUPED computed exactly as the live experiment computes it, with ` +
+	`θ re-estimated each day from both arms pooled. On this run the tared interval is ${num(ratio.min)} to ${num(ratio.max)} times as wide ` +
+	`as the raw one on every day; the formula predicts √(1 − ${correlation}²) = ${num(predicted)}. ` +
+	`<strong class="text-ink">Clearing zero isn't a stopping rule:</strong> checking every day and stopping at the first clear is ` +
+	`<a class="link" href="/projects/the-peeking-problem">the peeking problem</a>. Both readings here run all ${days} days.`;
+---
+
+<section id="tare" aria-labelledby="tare-title" class="scroll-mt-24">
+	<!-- The ripple centers on the band's left edge, behind the control card, clear of the intro text. -->
+	<Band tone="grey" cx={0} class="-mt-[3px]">
+		<h2 id="tare-title" class="font-anton text-4xl md:text-5xl">Tare the scale</h2>
+		<p class="mt-3 max-w-[65ch] text-base leading-relaxed text-ink-soft">
+			One simulated A/B test, read a day at a time. {visitors_per_day} visitors a day join each arm, B is truly {signed(true_lift, 0)} points
+			better, and each visitor's last month predicts this month with a correlation of {correlation}. Each bar is the lift measured so far with
+			its 95% interval: while a bar covers zero, the test can't tell B from A. <strong class="text-ink">Tare</strong> does what a kitchen scale's
+			tare button does (<a class="link" href="#core-idea">Why does removing noise help?</a> lays it out): it subtracts what each visitor's own
+			last month already predicted, then reads the same visitors again.
+		</p>
+
+		<div data-tare class="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+			<div class="lg:col-span-4">
+				<div class="raw-box rounded-2xl bg-paper p-5 lg:sticky lg:top-24">
+					<p class="font-mono text-[10px] uppercase leading-tight" data-t-eyebrow>{v0.eyebrow}</p>
+					<div class="mt-3 flex flex-wrap gap-2">
+						<button type="button" data-t-prev class="btn btn-sm btn-ghost" disabled>← Back</button>
+						<button type="button" data-t-next class="btn btn-sm">{v0.nextLabel}</button>
+						<button type="button" data-t-tare class="btn btn-sm btn-ghost" aria-pressed="false">Tare</button>
+					</div>
+
+					<div class="mt-4 border-t-2 border-ink pt-4" aria-live="polite" data-t-readout>
+						<span class="label-chip" data-t-side>{v0.sideLabel}</span>
+						<p class="font-anton mt-3 text-[2.6rem] leading-none">
+							<span data-t-lift>{v0.liftText}</span><span class="ml-2 text-xl">points, B − A</span>
+						</p>
+						<p class="mt-1 text-[14px] font-semibold leading-snug" data-t-verdict>{v0.verdict}</p>
+						<p class="font-mono mt-3 text-[10px] uppercase leading-snug" data-t-interval>{v0.intervalText}</p>
+
+						<p class="mt-4 rounded-lg border-2 border-dashed border-ink px-3 py-2 text-[13px] font-semibold leading-snug" data-t-prompt>
+							Would you call it for B today? Then press Tare to read the same visitors with each one's own baseline subtracted.
+						</p>
+						<div data-t-tared hidden>
+							<p class="mt-4 rounded-lg border-2 border-ink bg-grey px-3 py-2 text-[13px] font-semibold leading-snug" data-t-contrast></p>
+							<p class="mt-2 text-[13px] leading-snug" data-t-compare></p>
+						</div>
+						<p class="mt-3 border-t-2 border-dashed border-ink pt-3 text-[13px] leading-snug" data-t-summary hidden></p>
+					</div>
+				</div>
+			</div>
+
+			<div class="lg:col-span-8">
+				<div class="flex flex-wrap items-center justify-between gap-3">
+					<p class="font-mono text-[10px] uppercase">Lift, B − A, in points · one row per day</p>
+					<button type="button" data-vg-table-toggle class="btn btn-sm btn-ghost" aria-pressed="false">View as table</button>
+				</div>
+				<div data-vg-chart class="mt-3 rounded-xl border-2 border-ink bg-paper p-3">
+					<div role="img" aria-label={v0.chartLabel} data-t-chart set:html={chartHtml(readings, 0, false)} />
+					<ul class="mt-3 flex flex-wrap gap-1.5 border-t-2 border-ink pt-3 text-[10px]" aria-label="Key">
+						<li class="label-chip">
+							<span class="inline-block h-2 w-5 rounded-[2px] border-2 border-ink" style="background:repeating-linear-gradient(135deg,var(--color-ink) 0 1.5px,var(--color-paper) 1.5px 4.5px)" aria-hidden="true"></span>
+							Raw 95% interval
+						</li>
+						<li class="label-chip">
+							<span class="inline-block h-2 w-5 rounded-[2px] border-2 border-ink bg-season-ring" aria-hidden="true"></span>
+							Tared 95% interval
+						</li>
+						<li class="label-chip"><span class="inline-block h-3 w-[3px] bg-ink" aria-hidden="true"></span> Measured lift</li>
+						<li class="label-chip"><span class="inline-block h-3 w-[2px] bg-ink" aria-hidden="true"></span> Zero, no difference</li>
+						<li class="label-chip"><span class="inline-block h-3 border-l-2 border-dashed border-ink" aria-hidden="true"></span> True lift</li>
+						<li class="label-chip"><span aria-hidden="true">✓</span> Leaves out zero</li>
+					</ul>
+				</div>
+				<div data-vg-table data-t-table class="mt-3 overflow-x-auto rounded-xl border-2 border-ink bg-paper p-3" set:html={tableHtml(readings, 0, false)} />
+			</div>
+		</div>
+
+		<p class="mt-8 max-w-[90ch] text-[13px] leading-relaxed text-ink-soft" set:html={footnote} />
+	</Band>
+	<script src="../../../scripts/the-noise-problem/tare-steps.ts"></script>
+</section>

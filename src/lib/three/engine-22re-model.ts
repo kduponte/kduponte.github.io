@@ -25,8 +25,14 @@ import { COMPRESSION_HEIGHT, ENGINE, ENGINE_SYSTEMS, crankPhase, firingGlow, pis
  * Drawn to scale from engine-22re-data.ts: bore, stroke, connecting rod, crank-to-deck and
  * pan-rail-to-deck heights, head deck height, four cylinders at the estimated bore spacing, and
  * the firing order. Everything bolted on (manifolds, pumps, fan, alternator) is proportioned from
- * photos of 22R-E engines and placed where it sits on a US pickup: intake plenum on the passenger
- * side, exhaust manifold on the driver's side, "22R-E" badge on the valve cover.
+ * photos of 22R-E engines and placed where the factory service manual for the 1991 Pickup 2WD
+ * (charm.li, "Component Locations") and photos (4crawler.com's 22R-E pictures, YotaTech's belt
+ * how-to) put it: the intake plenum on the passenger side with the throttle body on its front and
+ * "EFI" cast on top; the exhaust manifold, spark plugs and distributor on the driver's (exhaust)
+ * side; the alternator low on the driver's front with the power steering pump above it; the AC
+ * compressor low on the passenger front; the EGR valve on the back of the plenum; the oil filter low
+ * on the passenger side; an unpainted cast aluminum valve cover with TOYOTA cast in, and the black
+ * "22R-E" decal with silver letters and red pinstripes (part 11291-35040).
  *
  * Axes match the truck: +X toward the front (the timing chain end, cylinder 1), +Y up, +Z the
  * passenger (right-hand) side. The driver's side of the block is cut away to show the pistons.
@@ -129,6 +135,30 @@ const GLYPHS: Record<string, [number, number, number, number][]> = {
 		[0.3, 0.5, 0.75, 0],
 	],
 	"-": [[0.15, 0.5, 0.6, 0.5]],
+	T: [
+		[0, 1, 0.75, 1],
+		[0.375, 1, 0.375, 0],
+	],
+	O: [
+		[0.1, 0, 0.65, 0],
+		[0.65, 0, 0.75, 0.15],
+		[0.75, 0.15, 0.75, 0.85],
+		[0.75, 0.85, 0.65, 1],
+		[0.65, 1, 0.1, 1],
+		[0.1, 1, 0, 0.85],
+		[0, 0.85, 0, 0.15],
+		[0, 0.15, 0.1, 0],
+	],
+	Y: [
+		[0, 1, 0.375, 0.5],
+		[0.75, 1, 0.375, 0.5],
+		[0.375, 0.5, 0.375, 0],
+	],
+	A: [
+		[0, 0, 0.375, 1],
+		[0.375, 1, 0.75, 0],
+		[0.15, 0.4, 0.6, 0.4],
+	],
 };
 
 /** Points on the convex hull of a 2D point set (Andrew's monotone chain), counter-clockwise. */
@@ -165,6 +195,9 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 	const rubber = std("#18191a", 0.9);
 	const badgeRed = std("#c4262e", 0.4);
 	const badgeInk = std("#f6f1e4", 0.6);
+	const castAlu = std("#b3b8bc", 0.62, 0.55);
+	const decalBlack = std("#141414", 0.45);
+	const decalSilver = std("#c9cdd1", 0.3, 0.85);
 	const zinc = std("#dfe3e6", 0.3, 0.8);
 
 	const systemMaterials = {} as Record<EngineSystem, MeshStandardMaterial>;
@@ -326,16 +359,21 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 	const headH = HEAD_TOP - DECK_Y - GASKET;
 	add(group, slab(blockLen + 0.004, headH, BLOCK_HALF_W * 2 + 0.002, 0.012, 0.006), alu, [0, DECK_Y + GASKET + headH / 2, 0], { outline: O_BIG });
 	addSys("oil", group, slab(blockLen - 0.03, 0.005, 0.196, 0.003, 0.001), [0, HEAD_TOP + 0.0025, 0], { outline: 0.003 }); // valve cover gasket
+	// Unpainted cast aluminum, ribbed, with TOYOTA cast into the top (which way it reads is an estimate).
 	const coverY = HEAD_TOP + 0.005 + 0.029;
-	add(group, slab(blockLen - 0.034, 0.058, 0.19, 0.022, 0.012), crinkle, [0, coverY, 0], { outline: O_BIG });
+	add(group, slab(blockLen - 0.034, 0.058, 0.19, 0.022, 0.012), castAlu, [0, coverY, 0], { outline: O_BIG });
 	for (const z of [-0.05, 0.05]) {
-		add(group, slab(blockLen - 0.12, 0.008, 0.012, 0.004, 0.002), crinkle, [-0.02, coverY + 0.032, z], { outline: 0.003 });
+		add(group, slab(blockLen - 0.12, 0.008, 0.012, 0.004, 0.002), castAlu, [-0.02, coverY + 0.032, z], { outline: 0.003 });
 	}
-	// Oil filler cap and the red "22R-E" badge at the front of the cover.
+	lettering(group, "TOYOTA", new Vector3(-0.03, coverY + 0.029, 0), new Vector3(-1, 0, 0), new Vector3(0, 0, 1), 0.03, 0.006, castAlu);
+	// Oil filler cap, and Toyota's valve cover decal (11291-35040): black, brushed-silver "22R-E", a red
+	// pinstripe above and below. Its exact spot on the cover isn't documented; it's drawn on the front face.
 	const cap = new CylinderGeometry(0.03, 0.03, 0.022, 20);
 	add(group, cap, crinkle, [0.13, coverY + 0.038, -0.035], { outline: O_SMALL });
-	add(group, slab(0.004, 0.03, 0.09, 0.004, 0.0015), badgeRed, [BLOCK_FRONT - 0.015, coverY + 0.004, 0.02], { outline: 0.002 });
-	lettering(group, "22R-E", new Vector3(BLOCK_FRONT - 0.013, coverY + 0.004, 0.02), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 0.017, 0.0035, badgeInk);
+	const decalX = BLOCK_FRONT - 0.015;
+	add(group, slab(0.004, 0.032, 0.1, 0.004, 0.0015), decalBlack, [decalX, coverY + 0.004, 0.02], { outline: 0.002 });
+	for (const dy of [-0.012, 0.012]) add(group, slab(0.005, 0.0025, 0.088, 0.001, 0.0005), badgeRed, [decalX + 0.001, coverY + 0.004 + dy, 0.02], { outline: 0 });
+	lettering(group, "22R-E", new Vector3(decalX + 0.002, coverY + 0.004, 0.02), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 0.014, 0.003, decalSilver);
 
 	// --- Timing chain cover, water pump, fan, thermostat housing and hose ---
 	const coverTop = HEAD_TOP - 0.008;
@@ -343,7 +381,7 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 	addSys("timing", group, slab(0.03, coverTop - coverBottom, 0.22, 0.04, 0.01), [BLOCK_FRONT + 0.015, (coverTop + coverBottom) / 2, 0], { outline: O_BIG });
 	const pumpY = ENGINE_LAYOUT.pumpY;
 	addSys("cooling", group, xCyl(0.05, 0.045, 24), [BLOCK_FRONT + 0.052, pumpY, 0], { outline: O_SMALL });
-	add(group, xCyl(0.06, 0.016, 28), crinkle, [BLOCK_FRONT + 0.083, pumpY, 0], { outline: O_SMALL }); // pump pulley
+	add(group, xCyl(0.06, 0.016, 28), crinkle, [BLOCK_FRONT + 0.076, pumpY, 0], { outline: O_SMALL }); // pump pulley, on the inner belt
 	addSys("cooling", group, xCyl(0.042, 0.04, 20), [BLOCK_FRONT + 0.11, pumpY, 0], { outline: O_SMALL }); // fan clutch
 	for (let k = 0; k < 7; k++) {
 		const a = (k / 7) * Math.PI * 2;
@@ -366,17 +404,36 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 		{ outline: O_SMALL },
 	);
 
-	// --- Accessories on belts: alternator (driver's side), AC compressor (passenger side, low) ---
+	// --- Accessories on three V-belts from the crank (YotaTech's belt how-to, 4crawler.com):
+	// innermost, the water pump and fan and the alternator, which sits low on the driver's side and
+	// pivots to set tension; then the AC compressor, low on the passenger side, with an idler under it;
+	// outermost, the power steering pump high on the driver's side, over an adjustable idler.
 	const pulleyX = BLOCK_FRONT + 0.064;
-	const alt = { y: 0.1, z: -0.175, r: 0.034 };
+	const beltX = [BLOCK_FRONT + 0.076, BLOCK_FRONT + 0.09, BLOCK_FRONT + 0.104]; // inner, middle, outer
+	const alt = { y: 0.0, z: -0.19, r: 0.034 };
 	const acc = { y: 0.0, z: 0.17, r: 0.055 };
+	const acIdler = { y: -0.09, z: 0.12, r: 0.025 };
+	const ps = { y: 0.17, z: -0.17, r: 0.05 };
+	const psIdler = { y: 0.1, z: -0.06, r: 0.028 };
+	/** A pulley at depth `x` with a short shaft back to the accessory face at `from`. */
+	const pulley = (w: { y: number; z: number; r: number }, x: number, from: number) => {
+		add(group, xCyl(w.r, 0.014, 24), crinkle, [x, w.y, w.z], { outline: O_SMALL });
+		if (x - from > 0.01) add(group, xCyl(0.012, x - from, 12), steel, [(x + from) / 2, w.y, w.z], { outline: 0 });
+	};
 	addSys("electrical", group, xCyl(0.062, 0.1, 24), [BLOCK_FRONT - 0.005, alt.y, alt.z], { outline: O_SMALL });
-	add(group, xCyl(alt.r, 0.018, 20), crinkle, [pulleyX, alt.y, alt.z], { outline: O_SMALL });
-	add(group, slab(0.02, 0.1, 0.05, 0.006, 0.003), iron, [BLOCK_FRONT - 0.01, alt.y - 0.05, -0.14], { outline: O_SMALL }); // bracket
+	pulley(alt, beltX[0], BLOCK_FRONT + 0.045);
+	add(group, slab(0.02, 0.1, 0.05, 0.006, 0.003), iron, [BLOCK_FRONT - 0.01, alt.y + 0.05, -0.14], { outline: O_SMALL }); // bracket
 	addSys("ac", group, xCyl(0.055, 0.13, 24), [BLOCK_FRONT - 0.04, acc.y, acc.z], { outline: O_SMALL });
-	add(group, xCyl(acc.r, 0.018, 24), crinkle, [pulleyX, acc.y, acc.z], { outline: O_SMALL });
-	/** A belt wrapped round pulleys in the plane x = pulleyX: the convex hull of their rims. */
-	const belt = (wheels: { y: number; z: number; r: number }[]) => {
+	pulley(acc, beltX[1], BLOCK_FRONT + 0.025);
+	pulley(acIdler, beltX[1], BLOCK_FRONT + 0.03);
+	// The power steering pump: no forum category covers it on the engine, so it's drawn plain.
+	add(group, xCyl(0.045, 0.09, 20), alu, [BLOCK_FRONT - 0.01, ps.y, ps.z], { outline: O_SMALL });
+	pulley(ps, beltX[2], BLOCK_FRONT + 0.035);
+	pulley(psIdler, beltX[2], BLOCK_FRONT + 0.03);
+	// The crank pulley stack, three grooves deep, turning with the crank.
+	add(crank, xCyl(0.068, beltX[2] - beltX[0] + 0.012, 28), crinkle, [(beltX[0] + beltX[2]) / 2, 0, 0], { outline: O_SMALL });
+	/** A belt wrapped round pulleys in the plane x = `x`: the convex hull of their rims. */
+	const belt = (x: number, wheels: { y: number; z: number; r: number }[]) => {
 		const rim: Vector2[] = [];
 		for (const w of wheels) {
 			for (let k = 0; k < 48; k++) {
@@ -385,29 +442,32 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 			}
 		}
 		const hull = convexHull(rim);
-		add(group, tube(hull.map((p) => [pulleyX, p.y, p.x]), 0.005, true, hull.length * 2), rubber, [0, 0, 0], { outline: 0.003 });
+		add(group, tube(hull.map((p) => [x, p.y, p.x]), 0.005, true, hull.length * 2), rubber, [0, 0, 0], { outline: 0.003 });
 	};
-	belt([{ y: 0, z: 0, r: 0.075 }, { y: pumpY, z: 0, r: 0.06 }, alt]);
-	belt([{ y: 0, z: 0, r: 0.075 }, acc]);
+	const crankPulley = { y: 0, z: 0, r: 0.068 };
+	belt(beltX[0], [crankPulley, { y: pumpY, z: 0, r: 0.06 }, alt]);
+	belt(beltX[1], [crankPulley, acc, acIdler]);
+	belt(beltX[2], [crankPulley, psIdler, ps]);
 
-	// --- Distributor at the front of the driver's side, plug wires to the passenger-side plugs ---
-	const dist = new Vector3(BLOCK_FRONT + 0.03, DECK_Y - 0.01, -0.085);
+	// --- Distributor on the front of the exhaust side of the head, driven off the cam sprocket; the plugs
+	// on the exhaust (driver's) side above the manifold (factory manual, "Distributor: Locations") ---
+	const dist = new Vector3(BLOCK_FRONT + 0.03, DECK_Y + 0.035, -0.09);
 	addSys("electrical", group, new CylinderGeometry(0.026, 0.03, 0.07, 16), [dist.x, dist.y, dist.z], { outline: O_SMALL, rot: [0.3, 0, -0.5] });
 	const capTop = dist.clone().add(new Vector3(0.022, 0.045, -0.015));
 	addSys("electrical", group, new CylinderGeometry(0.042, 0.038, 0.035, 18), [capTop.x, capTop.y, capTop.z], { outline: O_SMALL, rot: [0.3, 0, -0.5] });
 	CYLINDER_X.forEach((x, i) => {
-		const plug = new Vector3(x, HEAD_TOP - 0.012, BLOCK_HALF_W - 0.01);
+		const plug = new Vector3(x, DECK_Y + 0.07, -BLOCK_HALF_W - 0.008);
 		const boot = new CylinderGeometry(0.009, 0.009, 0.04, 10);
-		addSys("electrical", group, boot, [plug.x, plug.y, plug.z], { outline: 0.003, rot: [0.5, 0, 0] });
+		addSys("electrical", group, boot, [plug.x, plug.y, plug.z], { outline: 0.003, rot: [-0.9, 0, 0] });
 		addSys(
 			"electrical",
 			group,
 			tube(
 				[
 					[capTop.x, capTop.y + 0.012, capTop.z + (i - 1.5) * 0.012],
-					[BLOCK_FRONT - 0.02, coverY + 0.05, -0.03 + i * 0.012],
-					[x + 0.02, coverY + 0.04, 0.07],
-					[plug.x, plug.y + 0.018, plug.z + 0.01],
+					[BLOCK_FRONT - 0.03, DECK_Y + 0.12, -0.13 - i * 0.006],
+					[x + 0.03, DECK_Y + 0.11, -0.14 - i * 0.003],
+					[plug.x, plug.y + 0.022, plug.z - 0.018],
 				],
 				0.0045,
 			),
@@ -439,8 +499,23 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 	});
 	addSys("fuel", group, xCyl(0.008, CYLINDER_X[0] - CYLINDER_X[3] + 0.06, 10), [0.02, DECK_Y + 0.097, 0.128], { outline: 0.003 });
 	addSys("fuel", group, slab(plenum.len, plenum.h, plenum.w, 0.03, 0.012), [plenum.x, plenum.y, plenum.z], { outline: O_BIG });
-	// "EFI" cast into the plenum's outboard face, as on the real air intake chamber.
-	lettering(group, "EFI", new Vector3(plenum.x - 0.04, plenum.y, plenum.z + plenum.w / 2), new Vector3(1, 0, 0), new Vector3(0, 1, 0), 0.042, 0.007, alu);
+	// "EFI" cast into the top of the air intake chamber, reading front to rear (4crawler.com's photos).
+	lettering(group, "EFI", new Vector3(plenum.x + 0.02, plenum.y + plenum.h / 2, plenum.z), new Vector3(-1, 0, 0), new Vector3(0, 0, 1), 0.042, 0.007, alu);
+	// The fuel pressure regulator on the rear end of the rail, and the cold-start injector on the back of
+	// the chamber, passenger side (factory manual).
+	const railRear = 0.02 - (CYLINDER_X[0] - CYLINDER_X[3] + 0.06) / 2;
+	addSys("fuel", group, xCyl(0.016, 0.035, 14), [railRear - 0.015, DECK_Y + 0.097, 0.128], { outline: 0.003 });
+	addSys("fuel", group, new CylinderGeometry(0.011, 0.011, 0.045, 12), [plenum.x - plenum.len / 2 - 0.012, plenum.y - 0.025, plenum.z + 0.035], { outline: 0.003, rot: [0, 0, 0.9] });
+	// EGR: the valve and its vacuum modulator on top of the back of the chamber, the cooler bolted to the
+	// back of the head, and the pipe between them (factory manual, "EGR: Locations"). Not in any forum
+	// category, so drawn plain.
+	const egrAt = new Vector3(plenum.x - plenum.len / 2 + 0.045, plenum.y + plenum.h / 2 + 0.014, plenum.z - 0.01);
+	add(group, new CylinderGeometry(0.03, 0.034, 0.026, 18), steel, [egrAt.x, egrAt.y, egrAt.z], { outline: O_SMALL });
+	add(group, new CylinderGeometry(0.024, 0.024, 0.02, 16), crinkle, [egrAt.x, egrAt.y + 0.022, egrAt.z], { outline: O_SMALL });
+	add(group, new CylinderGeometry(0.017, 0.017, 0.022, 14), crinkle, [egrAt.x + 0.06, egrAt.y + 0.004, egrAt.z + 0.035], { outline: O_SMALL }); // vacuum modulator
+	const coolerAt = new Vector3(-BLOCK_FRONT - 0.022, DECK_Y + 0.045, -0.03);
+	add(group, slab(0.03, 0.05, 0.11, 0.008, 0.004), steel, [coolerAt.x, coolerAt.y, coolerAt.z], { outline: O_SMALL });
+	add(group, tube([[coolerAt.x, coolerAt.y + 0.025, coolerAt.z + 0.04], [coolerAt.x + 0.01, egrAt.y - 0.02, 0.06], [egrAt.x - 0.03, egrAt.y - 0.01, egrAt.z - 0.02], [egrAt.x, egrAt.y - 0.012, egrAt.z]], 0.009), steel, [0, 0, 0], { outline: 0.003 });
 	const tbX = plenum.x + plenum.len / 2 + 0.028;
 	addSys("fuel", group, xCyl(0.036, 0.056, 20), [tbX, plenum.y, plenum.z], { outline: O_SMALL });
 	// The intake hose, cut short, heading forward and across toward the air flow meter on the driver's-side
@@ -476,6 +551,11 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 	const panDepth = 0.12;
 	addSys("oil", group, slab(blockLen - 0.02, panDepth, BLOCK_HALF_W * 2 - 0.01, 0.025, 0.01), [-0.005, PAN_Y - panDepth / 2, 0], { outline: O_BIG });
 	add(group, new CylinderGeometry(0.008, 0.008, 0.012, 8), zinc, [-0.12, PAN_Y - panDepth - 0.004, 0.04], { outline: 0 });
+
+	// --- Oil filter, low on the passenger side of the block (4crawler.com); drawn plain, no category covers it ---
+	const filter = new CylinderGeometry(0.038, 0.038, 0.09, 20);
+	filter.rotateX(Math.PI / 2);
+	add(group, filter, crinkle, [-0.06, 0.0, BLOCK_HALF_W + 0.055], { outline: O_SMALL });
 
 	// --- Starter on the passenger side of the bellhousing ---
 	addSys("electrical", group, xCyl(0.042, 0.15), [-BLOCK_FRONT + 0.05, -0.005, 0.16], { outline: O_SMALL });

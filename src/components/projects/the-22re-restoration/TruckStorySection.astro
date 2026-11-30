@@ -5,7 +5,8 @@ import FactFile from "../../editorial/FactFile.astro";
 import PullQuote from "../../editorial/PullQuote.astro";
 
 const entries = await getCollection("truckLog");
-const storyEntry = entries.find((entry) => entry.data.system === "story");
+// The opening essay: the earliest "story" entry (later milestones are story entries too, shown in the build log).
+const storyEntry = entries.filter((entry) => entry.data.system === "story").sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf())[0];
 const rendered = storyEntry ? await render(storyEntry) : null;
 const Content = rendered?.Content;
 

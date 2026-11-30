@@ -15,18 +15,15 @@ The tank is rusted through, and it leaks if you fill it past about half. That's 
 
 My friend Jun, who has worked on several of his own T-100s and done restoration work like this, offered to help with the swap.
 
-### Step zero: which tank
+### Which tank
 
-The tank depends on the bed, so I need to confirm that before ordering anything. Toyota's catalog splits the 1991 2WD regular cab into two chassis codes ([LC Engineering](https://www.lceperformance.com/tech-articles/chassis-codes/pickup), [Toyota's tank diagram](https://www.toyotapartsdeal.com/parts-list/1991-toyota-pickup-2_wheel_drive/body/fuel_tank_tube.html)):
+The tank depends on the bed, and mine is the short bed (6 ft). Toyota's catalog splits the 1991 2WD regular cab into two chassis codes, and the short bed is the RN80 ([LC Engineering](https://www.lceperformance.com/tech-articles/chassis-codes/pickup), [Toyota's tank diagram](https://www.toyotapartsdeal.com/parts-list/1991-toyota-pickup-2_wheel_drive/body/fuel_tank_tube.html)). That means the 13.7 gallon tank: Toyota 77001-35967, or Spectra TO9B, Dorman 576-214 or Liland ITO9B ([RockAuto](https://www.rockauto.com/en/catalog/toyota,1991,pickup,2.4l+l4,1277861,fuel+&+air,fuel+tank,6268)).
 
-- **RN80, short bed (6 ft):** a 13.7 gallon tank, Toyota 77001-35967, or Spectra TO9B, Dorman 576-214 or Liland ITO9B ([RockAuto](https://www.rockauto.com/en/catalog/toyota,1991,pickup,2.4l+l4,1277861,fuel+&+air,fuel+tank,6268)).
-- **RN85, long bed:** a 17 gallon tank, Toyota 77001-35980, or Spectra TO8D or Liland ITO8D.
-
-Three ways to tell: the model code on the truck's ID label ("RN80L" or "RN85L"), the wheelbase (about 103 in for the short bed; RockAuto also lists a 112 in 2WD wheelbase, likely the long bed), or the old tank's length (about 30.75 in versus 37 in).
+The long bed (RN85) takes a bigger 17 gallon tank (Toyota 77001-35980, Spectra TO8D), so that's the listing to steer clear of. As a last check before ordering, the old tank should be about 30.75 in long; the long-bed tank is 37 in.
 
 ### The shopping list
 
-Part numbers are for the EFI 22R-E short bed (RN80); prices are what the catalogs listed in November 2026.
+Part numbers are for my EFI 22R-E short bed (RN80); prices are what the catalogs listed in November 2026.
 
 | Part | Toyota part | Aftermarket | Need |
 |---|---|---|---|
@@ -71,6 +68,6 @@ Parts take a while to get here, so ordering comes first:
 
 - **[Servco Toyota Hilo](https://www.servcotoyota.com/parts-inquiry-start):** the local dealer, for the Toyota part numbers.
 - **[RockAuto](https://www.rockauto.com/help/?page=3):** ships to Hawaii, and shows any shipping limits in the cart once you enter a ZIP code.
-- **Amazon:** a short-bed tank (about 31 x 16 x 12.5 in) should fit Amazon's size limits for Hawaii, but each seller sets its own rules.
+- **Amazon:** the short-bed tank (about 31 x 16 x 12.5 in) should fit Amazon's size limits for Hawaii, but each seller sets its own rules.
 - **Gas Tank Depot:** the Liland tanks don't ship free to Hawaii; you order by phone.
 - **NAPA and O'Reilly in Hilo:** the filter, hoses and clamps should be easy to get locally (stock not yet checked).

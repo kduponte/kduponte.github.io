@@ -2,8 +2,8 @@
 // page's own repeated-trials peeking study, replayed one at a time. Each run is a null experiment
 // (both arms share one true rate), tested once a day on its cumulative data, exactly as the study
 // does it, so the share of these runs that ever dips under alpha is the study's any-day rate
-// measured on a small sample, and the study's full rate is reported beside it from the same seed.
-import { peekingTrialConfig, runPeekingStudy } from "./peeking-study";
+// measured on a small sample; the study's full rate (peeking-published.ts) is reported beside it.
+import { peekingTrialConfig } from "./peeking-study";
 import { defaultPeekingStudyConfig } from "./peeking-study-defaults";
 import { runSequentialExperiment } from "./sequential-experiment";
 import type { PeekingStudyConfig } from "./types";
@@ -45,8 +45,6 @@ export interface PeekReplayData {
 	finalCount: number;
 	/** How many runs had dipped under alpha by each day (index 0 is day 1). */
 	crossedByDay: number[];
-	/** The page's full study at the same settings and seed, so the small sample can be checked against it. */
-	study: { trials: number; anyDayRate: number; finalDayRate: number };
 }
 
 /** Pure summary of one run's daily p-values against alpha. */
@@ -64,10 +62,10 @@ export function summarizeRun(index: number, seed: number, p: number[], alpha: nu
 	return { index, seed, p, firstCrossing, dipDays, final: { day: p.length, p: p[p.length - 1] }, low };
 }
 
-export function buildPeekReplay(opts: { seed?: number; runs?: number; studyTrials?: number } = {}): PeekReplayData {
+export function buildPeekReplay(opts: { seed?: number; runs?: number } = {}): PeekReplayData {
 	const seed = opts.seed ?? REPLAY_SEED;
 	const count = opts.runs ?? REPLAY_RUNS;
-	const config = defaultPeekingStudyConfig(seed, opts.studyTrials);
+	const config = defaultPeekingStudyConfig(seed);
 	const alpha = config.frequentist_alpha;
 
 	const runs = Array.from({ length: count }, (_, i) => {
@@ -80,7 +78,6 @@ export function buildPeekReplay(opts: { seed?: number; runs?: number; studyTrial
 	});
 
 	const crossedByDay = Array.from({ length: config.days }, (_, d) => runs.filter((r) => r.firstCrossing && r.firstCrossing.day <= d + 1).length);
-	const study = runPeekingStudy(config);
 
 	return {
 		config,
@@ -90,12 +87,11 @@ export function buildPeekReplay(opts: { seed?: number; runs?: number; studyTrial
 		crossedCount: runs.filter((r) => r.firstCrossing).length,
 		finalCount: runs.filter((r) => r.final.p < alpha).length,
 		crossedByDay,
-		study: { trials: config.trials, anyDayRate: study.frequentist_any_day_rate, finalDayRate: study.frequentist_final_day_rate },
 	};
 }
 
 let cached: PeekReplayData | null = null;
-/** The published runs (seed 1, 20 runs, the full 500-trial study), computed once per build or dev server. */
+/** The published runs (seed 1, 20 runs), computed once per build or dev server. */
 export function publishedPeekReplay(): PeekReplayData {
 	cached ??= buildPeekReplay();
 	return cached;

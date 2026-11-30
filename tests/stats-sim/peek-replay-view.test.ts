@@ -17,7 +17,7 @@ import {
 } from "../../src/lib/stats-sim/peek-replay-view";
 
 const s: ReplaySettings = { alpha: 0.05, days: 30, pMin: 0.001 };
-const data = buildPeekReplay({ studyTrials: 40 });
+const data = buildPeekReplay();
 const runs: ReplayRunData[] = data.runs.map((r) => ({ seed: r.seed, p: r.p }));
 const at = (over: Partial<ReplayState> = {}): ReplayState => ({ index: 0, day: 1, shipped: null, revealed: false, ...over });
 

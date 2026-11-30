@@ -2,8 +2,11 @@
 import SectionOpener from "../../editorial/SectionOpener.astro";
 import Band from "../../editorial/Band.astro";
 import StatSpread from "../../editorial/StatSpread.astro";
+import { PUBLISHED_DEFAULTS, rateLabel } from "../../../lib/stats-sim/peeking-published";
 // Markup + mount points only; all behavior lives in src/scripts/peeking-problem/peeking-study-chart.ts.
-// The band repeats the study's default-settings results as the page's Key findings report them.
+// The band repeats the study's results at the settings its chart opens on (revenue per user), from
+// the same published figures Key findings quotes (lib/stats-sim/peeking-published.ts).
+const { frequentist, bayesian } = PUBLISHED_DEFAULTS;
 ---
 
 <section id="peeking-study" class="mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-20">
@@ -21,9 +24,9 @@ import StatSpread from "../../editorial/StatSpread.astro";
 		<StatSpread
 			class="mt-4"
 			items={[
-				{ value: "5.1%", label: "Frequentist, checked once at the end" },
-				{ value: "27.2%", label: "Frequentist, checked every day" },
-				{ value: "34.6%", label: "Fixed Bayesian threshold, checked every day" },
+				{ value: rateLabel(frequentist.finalDay), label: "Frequentist, checked once at the end" },
+				{ value: rateLabel(frequentist.anyDay), label: "Frequentist, checked every day" },
+				{ value: rateLabel(bayesian.anyDay), label: "Fixed Bayesian threshold, checked every day" },
 			]}
 		/>
 	</Band>

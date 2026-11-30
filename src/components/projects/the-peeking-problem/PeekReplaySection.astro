@@ -11,6 +11,7 @@
  */
 import Band from "../../editorial/Band.astro";
 import { publishedPeekReplay } from "../../../lib/stats-sim/peek-replay";
+import { PUBLISHED_DEFAULTS, rateLabel } from "../../../lib/stats-sim/peeking-published";
 import { chartSvg, describeDay, pct, stripHtml, tableHtml, tallyWords, type ReplayRunData, type ReplaySettings, type ReplayState } from "../../../lib/stats-sim/peek-replay-view";
 
 const data = publishedPeekReplay();
@@ -24,13 +25,14 @@ const outcomes = runs.map(() => undefined);
 
 const share = data.crossedCount / n;
 const finalShare = data.finalCount / n;
-const BAR_MAX = Math.max(0.3, Math.ceil(Math.max(share, data.study.anyDayRate) * 10) / 10);
+const study = PUBLISHED_DEFAULTS.frequentist;
+const BAR_MAX = Math.max(0.3, Math.ceil(Math.max(share, study.anyDay) * 10) / 10);
 const w = (v: number) => `${((v / BAR_MAX) * 100).toFixed(1)}%`;
 const bars = [
 	{ label: `These ${n} runs, peeking daily`, value: share, text: `${data.crossedCount} of ${n} · ${pct(share)}`, peek: true },
 	{ label: `These ${n} runs, day ${days} only`, value: finalShare, text: `${data.finalCount} of ${n} · ${pct(finalShare)}`, peek: false },
-	{ label: `The study's ${data.study.trials} runs, peeking daily`, value: data.study.anyDayRate, text: pct(data.study.anyDayRate), peek: true },
-	{ label: `The study's ${data.study.trials} runs, day ${days} only`, value: data.study.finalDayRate, text: pct(data.study.finalDayRate), peek: false },
+	{ label: "The full study, peeking daily", value: study.anyDay, text: rateLabel(study.anyDay), peek: true },
+	{ label: `The full study, day ${days} only`, value: study.finalDay, text: rateLabel(study.finalDay), peek: false },
 ];
 
 // One string, so no space between an expression and the words around it can be lost.
@@ -41,7 +43,7 @@ const footnote =
 	`at α = ${alpha}. Every run has no true difference between A and B. Run <em>i</em> is the study's trial <em>i</em>: seeds ` +
 	`${runs[0].seed} to ${runs[n - 1].seed}, in order, none skipped. Across all ${n}, someone who checks daily and ships at the first ` +
 	`p under ${alpha} ships ${data.crossedCount} (${pct(share)}); checking once on day ${days} ships ${data.finalCount} (${pct(finalShare)}). ` +
-	`The study's ${data.study.trials} runs from the same seed: ${pct(data.study.anyDayRate)} and ${pct(data.study.finalDayRate)}. ` +
+	`The full peeking study further down, at the same settings: ${rateLabel(study.anyDay)} and ${rateLabel(study.finalDay)}. ` +
 	`The chart's height is a log scale, so dips under ${alpha} show. Between peeks the line just joins the days; there's no data in between.`;
 ---
 

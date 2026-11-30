@@ -26,8 +26,7 @@ describe("summarizeRun", () => {
 });
 
 describe("buildPeekReplay", () => {
-	// A small study keeps the test quick; the runs themselves don't depend on its size.
-	const data = buildPeekReplay({ studyTrials: 60 });
+	const data = buildPeekReplay();
 
 	it("uses the page's peeking-study defaults: revenue per user, 30 daily peeks, alpha 0.05", () => {
 		expect(data.config.metric_type).toBe("revenue");
@@ -51,7 +50,7 @@ describe("buildPeekReplay", () => {
 	});
 
 	it("is reproducible", () => {
-		const again = buildPeekReplay({ studyTrials: 60 });
+		const again = buildPeekReplay();
 		expect(again.runs.map((r) => r.p)).toEqual(data.runs.map((r) => r.p));
 	});
 

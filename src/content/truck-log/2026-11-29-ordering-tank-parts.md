@@ -1,13 +1,13 @@
 ---
 date: 2026-11-29
-title: "It's officially mine: titled, insured, and the gas tank is first"
+title: "Ordering parts: the gas tank comes first"
 system: "story"
 parts: []
 hours: 0
 people: ["Kyle"]
 ---
 
-The paperwork is done. My father-in-law mailed me the title transfer, I signed it and mailed it back, and he filed it. The truck is officially in my name, and it's on my insurance. It's still sitting in his driveway for now, but the project can finally begin.
+The paperwork has been done since the fall. Back in September and October, my father-in-law mailed me the title transfer, I signed it and mailed it back, he filed it, and I put the truck on my insurance. It's officially mine. It's still sitting in his driveway, but now I'm starting to order parts, because they take a while to get to Hilo.
 
 ### First job: the gas tank
 

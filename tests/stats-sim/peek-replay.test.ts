@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCoasterData, summarizeRun } from "../../src/lib/stats-sim/peeking-coaster-runs";
+import { buildPeekReplay, summarizeRun } from "../../src/lib/stats-sim/peek-replay";
 import { runPeekingStudy } from "../../src/lib/stats-sim/peeking-study";
 import { defaultPeekingStudyConfig } from "../../src/lib/stats-sim/peeking-study-defaults";
 
@@ -25,9 +25,9 @@ describe("summarizeRun", () => {
 	});
 });
 
-describe("buildCoasterData", () => {
+describe("buildPeekReplay", () => {
 	// A small study keeps the test quick; the runs themselves don't depend on its size.
-	const data = buildCoasterData({ studyTrials: 60 });
+	const data = buildPeekReplay({ studyTrials: 60 });
 
 	it("uses the page's peeking-study defaults: revenue per user, 30 daily peeks, alpha 0.05", () => {
 		expect(data.config.metric_type).toBe("revenue");
@@ -51,7 +51,7 @@ describe("buildCoasterData", () => {
 	});
 
 	it("is reproducible", () => {
-		const again = buildCoasterData({ studyTrials: 60 });
+		const again = buildPeekReplay({ studyTrials: 60 });
 		expect(again.runs.map((r) => r.p)).toEqual(data.runs.map((r) => r.p));
 	});
 
@@ -61,7 +61,7 @@ describe("buildCoasterData", () => {
 		expect(data.crossedByDay[29]).toBe(data.crossedCount);
 	});
 
-	it("pins the published hero numbers (seed 1): 4 of 20 runs dip under 0.05, run 1 first on day 18", () => {
+	it("pins the published replay numbers (seed 1): 4 of 20 runs dip under 0.05, run 1 first on day 18", () => {
 		expect(data.crossedCount).toBe(4);
 		expect(data.finalCount).toBe(1);
 		const first = data.runs[0];

@@ -1,23 +1,23 @@
-// The runs behind The Peeking Problem's hero, the p-value coaster: the first trials of the page's
-// own repeated-trials peeking study, replayed one at a time. Each run is a null experiment (both
-// arms share one true rate), tested once a day on its cumulative data, exactly as the study does
-// it, so the share of these runs that ever dips under alpha is the study's any-day rate measured
-// on a small sample, and the study's full rate is reported beside it from the same seed.
+// The runs behind The Peeking Problem's "Would you have stopped?" replay: the first trials of the
+// page's own repeated-trials peeking study, replayed one at a time. Each run is a null experiment
+// (both arms share one true rate), tested once a day on its cumulative data, exactly as the study
+// does it, so the share of these runs that ever dips under alpha is the study's any-day rate
+// measured on a small sample, and the study's full rate is reported beside it from the same seed.
 import { peekingTrialConfig, runPeekingStudy } from "./peeking-study";
 import { defaultPeekingStudyConfig } from "./peeking-study-defaults";
 import { runSequentialExperiment } from "./sequential-experiment";
 import type { PeekingStudyConfig } from "./types";
 
 /** Seed of the first run; run i uses seed + i, the study's own per-trial rule. */
-export const COASTER_SEED = 1;
-export const COASTER_RUNS = 20;
+export const REPLAY_SEED = 1;
+export const REPLAY_RUNS = 20;
 
 export interface DayP {
 	day: number;
 	p: number;
 }
 
-export interface CoasterRun {
+export interface ReplayRun {
 	/** 0-based position in the fixed list. */
 	index: number;
 	seed: number;
@@ -33,12 +33,12 @@ export interface CoasterRun {
 	low: DayP;
 }
 
-export interface CoasterData {
+export interface PeekReplayData {
 	/** The page's study settings, which every run uses: `seed` is the first run's, `trials` the full study's. */
 	config: PeekingStudyConfig;
 	alpha: number;
 	days: number;
-	runs: CoasterRun[];
+	runs: ReplayRun[];
 	/** Runs that dipped under alpha on at least one daily peek. */
 	crossedCount: number;
 	/** Runs under alpha on the final day only: the fixed-horizon false positives. */
@@ -50,7 +50,7 @@ export interface CoasterData {
 }
 
 /** Pure summary of one run's daily p-values against alpha. */
-export function summarizeRun(index: number, seed: number, p: number[], alpha: number): CoasterRun {
+export function summarizeRun(index: number, seed: number, p: number[], alpha: number): ReplayRun {
 	const dipDays: number[] = [];
 	let firstCrossing: DayP | null = null;
 	let low: DayP = { day: 1, p: p[0] };
@@ -64,9 +64,9 @@ export function summarizeRun(index: number, seed: number, p: number[], alpha: nu
 	return { index, seed, p, firstCrossing, dipDays, final: { day: p.length, p: p[p.length - 1] }, low };
 }
 
-export function buildCoasterData(opts: { seed?: number; runs?: number; studyTrials?: number } = {}): CoasterData {
-	const seed = opts.seed ?? COASTER_SEED;
-	const count = opts.runs ?? COASTER_RUNS;
+export function buildPeekReplay(opts: { seed?: number; runs?: number; studyTrials?: number } = {}): PeekReplayData {
+	const seed = opts.seed ?? REPLAY_SEED;
+	const count = opts.runs ?? REPLAY_RUNS;
 	const config = defaultPeekingStudyConfig(seed, opts.studyTrials);
 	const alpha = config.frequentist_alpha;
 
@@ -94,9 +94,9 @@ export function buildCoasterData(opts: { seed?: number; runs?: number; studyTria
 	};
 }
 
-let cached: CoasterData | null = null;
+let cached: PeekReplayData | null = null;
 /** The published runs (seed 1, 20 runs, the full 500-trial study), computed once per build or dev server. */
-export function publishedCoasterData(): CoasterData {
-	cached ??= buildCoasterData();
+export function publishedPeekReplay(): PeekReplayData {
+	cached ??= buildPeekReplay();
 	return cached;
 }

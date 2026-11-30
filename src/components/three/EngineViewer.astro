@@ -53,8 +53,9 @@ const label =
 		<div data-engine-readout aria-live="polite" class="min-h-[8.5rem]">
 			<div class="font-mono text-[11px] uppercase tracking-wide text-ink-soft">Forum failure threads, by system</div>
 			<p class="mt-2 text-sm leading-relaxed text-ink-soft">
-				Hover or tap a part, or pick a row below. The color runs from pale (few threads) to deep red ({max}, the most of any
-				system on the model). Of the {total} threads, {onEngineTotal} land on a system drawn here.
+				Pick a system below, or tap a part on the engine: it turns to face you and pulls that system's parts out. The color
+				runs from pale (few threads) to deep red ({max}, the most of any system on the model). Of the {total} threads,
+				{onEngineTotal} land on a system drawn here.
 			</p>
 		</div>
 
@@ -66,7 +67,7 @@ const label =
 							type="button"
 							data-engine-system={s.key}
 							aria-pressed="false"
-							class="flex w-full items-center gap-3 px-1 py-1.5 text-left text-sm hover:bg-concrete aria-pressed:bg-pop aria-pressed:text-pop-ink"
+							class="group flex w-full cursor-pointer items-center gap-3 px-1 py-1.5 text-left text-sm hover:bg-concrete aria-pressed:bg-pop aria-pressed:text-pop-ink"
 						>
 							<span class="inline-block h-4 w-4 shrink-0 border-2 border-black" style={`background:${tints[s.key]}`} />
 							<span class="w-36 shrink-0 font-display font-semibold text-ink">{s.label}</span>
@@ -74,6 +75,10 @@ const label =
 								<span class="absolute inset-y-0 left-0" style={`width:${(s.count / max) * 100}%;background:${tints[s.key]}`} />
 							</span>
 							<span class="w-8 shrink-0 text-right font-mono text-xs text-ink">{s.count}</span>
+							<span class="shrink-0 rounded-full border-2 border-black bg-paper px-2 py-0.5 font-mono text-[10px] leading-none uppercase group-hover:bg-pop group-aria-pressed:bg-paper">
+								<span class="group-aria-pressed:hidden">Show</span>
+								<span class="hidden group-aria-pressed:inline">Put back</span>
+							</span>
 						</button>
 					</li>
 				))
@@ -133,7 +138,8 @@ const label =
 				<div class="font-mono text-[11px] uppercase tracking-wide text-ink-soft">Forum failure threads</div>
 				<div class="font-display mt-1 text-2xl font-semibold text-ink">${s.label}</div>
 				<div class="mt-1 font-mono text-sm text-ink">${s.count} of ${data.total} threads &middot; ${s.pct}</div>
-				<p class="mt-2 text-sm leading-relaxed text-ink-soft">Colored on the model: ${s.parts}.${s.note ? ` ${s.note}` : ""}</p>`;
+				<p class="mt-2 text-sm leading-relaxed text-ink-soft">Colored on the model: ${s.parts}.${s.note ? ` ${s.note}` : ""}</p>
+				${system === pinned ? `<p class="mt-2 font-mono text-[11px] uppercase tracking-wide text-ink-soft">Pick it again to put it back</p>` : ""}`;
 		});
 
 		for (const b of buttons) {

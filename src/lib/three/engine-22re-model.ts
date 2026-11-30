@@ -40,6 +40,8 @@ export interface EngineModel {
 	systems: Record<EngineSystem, Mesh[]>;
 	/** One material per system; its emissive channel is the highlight. */
 	systemMaterials: Record<EngineSystem, MeshStandardMaterial>;
+	/** Each system's parts (and their outlines) under one group at the engine's origin, so a system can be pulled out as a piece. */
+	systemGroups: Record<EngineSystem, Group>;
 	/** Pose the crank, rods and pistons at crank angle `theta` (radians, 0 = cylinder 1 at TDC), and light the crown of whichever cylinder is firing. */
 	setCrank(theta: number): void;
 	dispose(): void;
@@ -167,7 +169,12 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 
 	const systemMaterials = {} as Record<EngineSystem, MeshStandardMaterial>;
 	const systems = {} as Record<EngineSystem, Mesh[]>;
+	const systemGroups = {} as Record<EngineSystem, Group>;
 	for (const { key } of ENGINE_SYSTEMS) {
+		const g = new Group();
+		g.name = `system-${key}`;
+		group.add(g);
+		systemGroups[key] = g;
 		const tint = tints[key];
 		const [real, rough, metal] = REAL_FINISH[key];
 		const m = tint ? std(tint, 0.5, 0.15) : std(real, rough, metal);
@@ -176,9 +183,9 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 		systemMaterials[key] = m;
 		systems[key] = [];
 	}
-	/** Add a part that belongs to a system: colored by it, and pickable. */
-	const addSys = (key: EngineSystem, parent: Object3D, geo: Parameters<typeof add>[1], pos: [number, number, number], o?: Parameters<typeof add>[4]) => {
-		const mesh = add(parent, geo, systemMaterials[key], pos, o);
+	/** Add a part that belongs to a system: colored by it, pickable, and in its system's group (outline too). */
+	const addSys = (key: EngineSystem, _parent: Object3D, geo: Parameters<typeof add>[1], pos: [number, number, number], o?: Parameters<typeof add>[4]) => {
+		const mesh = add(systemGroups[key], geo, systemMaterials[key], pos, o);
 		mesh.userData.system = key;
 		systems[key].push(mesh);
 		return mesh;
@@ -275,7 +282,8 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 		add(piston, xCyl(0.011, 0.06, 12), steel, [0, -COMPRESSION_HEIGHT, 0], { outline: 0 }); // wrist pin
 		group.add(piston);
 		pistons.push(piston);
-		const rod = add(group, slab(0.016, ENGINE.rod, 0.022, 0.006, 0.003), steel, [x, 0, 0], { outline: 0.003 });
+		// No outline: the rod moves every frame and an outline shell (a separate mesh) would stay behind.
+		const rod = add(group, slab(0.016, ENGINE.rod, 0.022, 0.006, 0.003), steel, [x, 0, 0], { outline: 0 });
 		rods.push(rod);
 	});
 
@@ -339,8 +347,8 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 	addSys("cooling", group, xCyl(0.042, 0.04, 20), [BLOCK_FRONT + 0.11, pumpY, 0], { outline: O_SMALL }); // fan clutch
 	for (let k = 0; k < 7; k++) {
 		const a = (k / 7) * Math.PI * 2;
-		const blade = addSys("cooling", group, slab(0.006, 0.12, 0.06, 0.02, 0.002), [BLOCK_FRONT + 0.128, pumpY + Math.cos(a) * 0.105, Math.sin(a) * 0.105], { outline: 0.004 });
-		blade.rotation.set(a, 0.35, 0, "XYZ");
+		// Rotated through `rot`, so each blade's outline turns with it.
+		addSys("cooling", group, slab(0.006, 0.12, 0.06, 0.02, 0.002), [BLOCK_FRONT + 0.128, pumpY + Math.cos(a) * 0.105, Math.sin(a) * 0.105], { outline: 0.004, rot: [a, 0.35, 0] });
 	}
 	addSys("cooling", group, slab(0.05, 0.035, 0.055, 0.01, 0.005), [BLOCK_FRONT + 0.005, HEAD_TOP - 0.025, 0.075], { outline: O_SMALL });
 	addSys(
@@ -384,14 +392,13 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 
 	// --- Distributor at the front of the driver's side, plug wires to the passenger-side plugs ---
 	const dist = new Vector3(BLOCK_FRONT + 0.03, DECK_Y - 0.01, -0.085);
-	const distBody = addSys("electrical", group, new CylinderGeometry(0.026, 0.03, 0.07, 16), [dist.x, dist.y, dist.z], { outline: O_SMALL });
-	distBody.rotation.set(0.3, 0, -0.5);
+	addSys("electrical", group, new CylinderGeometry(0.026, 0.03, 0.07, 16), [dist.x, dist.y, dist.z], { outline: O_SMALL, rot: [0.3, 0, -0.5] });
 	const capTop = dist.clone().add(new Vector3(0.022, 0.045, -0.015));
-	addSys("electrical", group, new CylinderGeometry(0.042, 0.038, 0.035, 18), [capTop.x, capTop.y, capTop.z], { outline: O_SMALL }).rotation.set(0.3, 0, -0.5);
+	addSys("electrical", group, new CylinderGeometry(0.042, 0.038, 0.035, 18), [capTop.x, capTop.y, capTop.z], { outline: O_SMALL, rot: [0.3, 0, -0.5] });
 	CYLINDER_X.forEach((x, i) => {
 		const plug = new Vector3(x, HEAD_TOP - 0.012, BLOCK_HALF_W - 0.01);
 		const boot = new CylinderGeometry(0.009, 0.009, 0.04, 10);
-		addSys("electrical", group, boot, [plug.x, plug.y, plug.z], { outline: 0.003 }).rotation.x = 0.5;
+		addSys("electrical", group, boot, [plug.x, plug.y, plug.z], { outline: 0.003, rot: [0.5, 0, 0] });
 		addSys(
 			"electrical",
 			group,
@@ -428,8 +435,7 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 			[0, 0, 0],
 			{ outline: O_SMALL },
 		);
-		const inj = addSys("fuel", group, new CylinderGeometry(0.008, 0.008, 0.05, 10), [x + 0.02, DECK_Y + 0.075, 0.14], { outline: 0.003 });
-		inj.rotation.x = -0.5;
+		addSys("fuel", group, new CylinderGeometry(0.008, 0.008, 0.05, 10), [x + 0.02, DECK_Y + 0.075, 0.14], { outline: 0.003, rot: [-0.5, 0, 0] });
 	});
 	addSys("fuel", group, xCyl(0.008, CYLINDER_X[0] - CYLINDER_X[3] + 0.06, 10), [0.02, DECK_Y + 0.097, 0.128], { outline: 0.003 });
 	addSys("fuel", group, slab(plenum.len, plenum.h, plenum.w, 0.03, 0.012), [plenum.x, plenum.y, plenum.z], { outline: O_BIG });
@@ -492,5 +498,5 @@ export function build22REEngine(opts: EngineOptions = {}): EngineModel {
 	setCrank(0);
 	// Where a truck's intake duct picks up the hose, in the engine's frame.
 	group.userData.intakeStubEnd = [...INTAKE_STUB[INTAKE_STUB.length - 1]];
-	return { group, parts: kit.parts, systems, systemMaterials, setCrank, dispose: kit.dispose };
+	return { group, parts: kit.parts, systems, systemMaterials, systemGroups, setCrank, dispose: kit.dispose };
 }

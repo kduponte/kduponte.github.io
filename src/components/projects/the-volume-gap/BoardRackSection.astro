@@ -61,18 +61,7 @@ const SLIDERS = [
 			aria-label={`A wooden surfboard rack holding ${list.length} boards at true relative size, smallest volume on the left: ${list.map((b) => `${b.name} (${b.liters} L)`).join(", ")}. Pick a board from the list below to take it down.`}
 			class="raw-box relative aspect-[6/5] w-full select-none overflow-hidden rounded-xl bg-cream sm:aspect-[5/2] lg:aspect-[3/1]"
 		>
-			<!-- Static fallback: shown until WebGL mounts, and kept if it can't. -->
-			<svg data-fallback viewBox="0 0 560 280" class="absolute inset-0 h-full w-full" aria-hidden="true">
-				<g stroke="#111" stroke-width="4" stroke-linejoin="round">
-					<rect x="30" y="236" width="500" height="14" fill="#c8925a" />
-					<rect x="30" y="120" width="500" height="10" fill="#c8925a" />
-					{
-						list.map((b, i) => (
-							<ellipse cx={58 + i * 49} cy={236 - 52 - b.liters * 0.9} rx="18" ry={52 + b.liters * 0.9} fill="#fbfaf5" />
-						))
-					}
-				</g>
-			</svg>
+			<!-- No 2D placeholder: the box stays empty until the 3D rack mounts. -->
 			<p
 				data-rack-out-hint
 				hidden

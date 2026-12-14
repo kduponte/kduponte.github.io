@@ -45,6 +45,15 @@ export interface Subject {
 	};
 	/** Radians per second; defaults to 0.45. Ignored under reduced motion. */
 	autoSpeed?: number;
+	/**
+	 * Which pointer motion turns `spin`: "x" (default) side to side, dragging right turning it
+	 * positively; "y" up and down, dragging down turning it positively, for a subject whose `spin`
+	 * axis lies across the screen. A "y" subject turns only with the pointer while held, so it stays
+	 * put when the pointer rests, and its flick carries on after release. Touch swipes on the canvas
+	 * scroll the page vertically, so a "y" subject should set the canvas's touch-action to pan-x
+	 * while there is something to turn.
+	 */
+	dragAxis?: "x" | "y";
 	/** Called every frame before rendering. */
 	update?(ctx: FrameContext): void;
 	/** True while something still needs frames under reduced motion (a bounce settling, a flash fading). */
@@ -153,7 +162,9 @@ async function mount(host: HTMLElement, loadFactory: () => Promise<SubjectFactor
 	let hovering = false;
 	let velocity = 0; // radians per second added by dragging
 	let lastX = 0;
+	let lastY = 0;
 	let downX = 0;
+	let downY = 0;
 	let downT = 0;
 	let lastT = 0;
 
@@ -165,7 +176,8 @@ async function mount(host: HTMLElement, loadFactory: () => Promise<SubjectFactor
 		lastT = now;
 
 		const spin = (reducedMotion || dragging ? 0 : autoSpeed) + velocity;
-		subject.spin.rotation.y += spin * dt;
+		// A "y" subject held still stays still: only the pointer turns it until release.
+		if (!(dragging && subject.dragAxis === "y")) subject.spin.rotation.y += spin * dt;
 		if (!dragging) velocity *= Math.exp(-FRICTION * dt);
 		subject.update?.({ t: now / 1000, dt, spin, reducedMotion, hovering, camera });
 
@@ -176,6 +188,7 @@ async function mount(host: HTMLElement, loadFactory: () => Promise<SubjectFactor
 	canvas.addEventListener("pointerdown", (e) => {
 		dragging = true;
 		lastX = downX = e.clientX;
+		lastY = downY = e.clientY;
 		downT = performance.now();
 		canvas.setPointerCapture(e.pointerId);
 		canvas.classList.replace("cursor-grab", "cursor-grabbing");
@@ -183,10 +196,12 @@ async function mount(host: HTMLElement, loadFactory: () => Promise<SubjectFactor
 	});
 	canvas.addEventListener("pointermove", (e) => {
 		if (dragging) {
-			const dx = e.clientX - lastX;
+			const moved = subject.dragAxis === "y" ? e.clientY - lastY : e.clientX - lastX;
 			lastX = e.clientX;
-			subject.spin.rotation.y += dx * DRAG_SENSITIVITY;
-			velocity = dx * DRAG_SENSITIVITY * 60;
+			lastY = e.clientY;
+			const turn = moved * DRAG_SENSITIVITY;
+			subject.spin.rotation.y += turn;
+			velocity = turn * 60;
 		} else if (e.pointerType === "mouse") {
 			const r = canvas.getBoundingClientRect();
 			subject.onPointerX?.(Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)));
@@ -205,7 +220,7 @@ async function mount(host: HTMLElement, loadFactory: () => Promise<SubjectFactor
 		kick();
 	});
 	const release = (e: PointerEvent) => {
-		const wasTap = Math.abs(e.clientX - downX) < TAP_MAX_MOVE && performance.now() - downT < TAP_MAX_MS;
+		const wasTap = Math.hypot(e.clientX - downX, e.clientY - downY) < TAP_MAX_MOVE && performance.now() - downT < TAP_MAX_MS;
 		dragging = false;
 		canvas.classList.replace("cursor-grabbing", "cursor-grab");
 		if (wasTap && e.type === "pointerup") {

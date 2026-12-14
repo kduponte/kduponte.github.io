@@ -133,7 +133,7 @@ export interface ShapeSpec {
 	nose_width_12_in: number;
 	tail_width_12_in: number;
 	nose_tip: number;
-	tail: { kind: TailKind; end_width_in: number; depth_in?: number; corner_in?: number; pin_roundness?: number };
+	tail: { kind: TailKind; end_width_in: number; depth_in?: number; corner_in?: number; pin_roundness?: number; roundness?: number; tip_round_in?: number };
 	sting?: { from_tail_in: number; width_drop_frac: number; ramp_in: number };
 	rocker_in: { nose: number; tail: number };
 	foil: { nose_frac_12: number; tail_frac_12: number; thickest_from_center_in: number };
@@ -308,6 +308,8 @@ export function toBoardShape(shape: ShapeSpec, size: BoardSizeRow): BoardShape {
 			depthIn: shape.tail.depth_in,
 			cornerIn: shape.tail.corner_in,
 			pinRoundness: shape.tail.pin_roundness,
+			roundness: shape.tail.roundness,
+			tipRoundIn: shape.tail.tip_round_in,
 		},
 		sting: shape.sting && { fromTailIn: shape.sting.from_tail_in, widthDropFrac: shape.sting.width_drop_frac, rampIn: shape.sting.ramp_in },
 		rocker: { noseIn: shape.rocker_in.nose, tailIn: shape.rocker_in.tail },

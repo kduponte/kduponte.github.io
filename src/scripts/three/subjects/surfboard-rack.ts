@@ -388,6 +388,10 @@ const createSurfboardRack: SubjectFactory = async ({ host, reducedMotion, reques
 			placePresent(next);
 			moveTo(next, roll, presentPos(next), STANDING.clone(), true);
 		}
+		// On touch screens a vertical swipe over the canvas rolls the pulled board instead of
+		// scrolling the page; with no board out, the page scrolls as usual.
+		const canvas = host.querySelector("canvas");
+		if (canvas) canvas.style.touchAction = next ? "pan-x" : "";
 		if (emit) host.dispatchEvent(new CustomEvent("surfrack:selected", { detail: { id: next?.cfg.id ?? null } }));
 		requestRender();
 	};
@@ -423,6 +427,9 @@ const createSurfboardRack: SubjectFactory = async ({ host, reducedMotion, reques
 		root,
 		spin: roll,
 		autoSpeed: 0,
+		// `roll` turns about the board's length, which lies across the screen: dragging up rolls the
+		// face toward you down and away (deck to the sky), dragging down rolls it up toward you.
+		dragAxis: "y",
 		framing: { target, turnRadius: rowWidth / 2 + 0.3, halfHeight: 1.45, viewDir: new Vector3(0, 0.12, 1) },
 		update({ dt, camera: cam }) {
 			if (cam instanceof PerspectiveCamera) {

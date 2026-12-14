@@ -45,6 +45,14 @@ export interface BoardShape {
 		cornerIn?: number;
 		/** Pin tail roundness, like noseTip. */
 		pinRoundness?: number;
+		/**
+		 * How any other tail's outline runs into its end: 1 (the default; 1.6 for a round tail)
+		 * tapers straight in, above 1 rounds it fuller, below 1 flares the last inches out the way
+		 * a fish's lobes do.
+		 */
+		roundness?: number;
+		/** A swallow's lobe tips, rounded off with this radius instead of ending in points. */
+		tipRoundIn?: number;
 	};
 	/** A stinger: the outline steps in by widthDropFrac this far up from the tail. */
 	sting?: { fromTailIn: number; widthDropFrac: number; rampIn: number };
@@ -185,7 +193,7 @@ export function prepareBoard(shape: BoardShape): PreparedBoard {
 	// Tail: hw = E + (H - E)(1 - u^pT)^(1/qT). A sting narrows everything behind its step.
 	const kind = shape.tail.kind;
 	const endHalf = kind === "pin" ? 0 : shape.tail.endWidthIn / 2;
-	const qT = kind === "pin" ? (shape.tail.pinRoundness ?? 1.35) : kind === "round" ? 1.6 : 1;
+	const qT = kind === "pin" ? (shape.tail.pinRoundness ?? 1.35) : (shape.tail.roundness ?? (kind === "round" ? 1.6 : 1));
 	const sting = shape.sting;
 	const stepDrop = sting?.widthDropFrac ?? 0;
 	const xStep = sting ? -halfL + sting.fromTailIn : null;
@@ -233,6 +241,11 @@ export function halfWidthIn(p: PreparedBoard, x: number): number {
 	} else {
 		const u = clamp01((p.xw - x) / (p.xw + p.halfL));
 		hw = p.endHalf + (p.halfW - p.endHalf) * superellipseLike(u, p.pT, p.qT);
+		// Round a swallow's lobe tips: a quarter circle from the rail into the end, which meets the
+		// notch's edge square on, so the lobe ends in a curve rather than a point.
+		const r = p.shape.tail.kind === "swallow" ? (p.shape.tail.tipRoundIn ?? 0) : 0;
+		const fromEnd = x + p.halfL;
+		if (r > 0 && fromEnd < r) hw -= r - Math.sqrt(Math.max(0, r * r - (r - fromEnd) ** 2));
 	}
 	if (p.xStep !== null && x < p.xStep) hw *= 1 - p.stepDrop * smoothstep((p.xStep - x) / p.stepRamp);
 	return hw;

@@ -2,8 +2,9 @@
 /**
  * The Volume Gap's 3D hero: a Play-Doh blob that keeps reshaping into iconic surfboards, with
  * an HTML readout of the board on screen against the calculators' range for the default surfer.
- * With `readout={false}` it renders the canvas box alone (still cycling, draggable and tappable,
- * with the static fallback), transparent over whatever sits behind it, e.g. a project tile.
+ * With `readout={false}` it renders the canvas box alone (still cycling, draggable and tappable),
+ * transparent over whatever sits behind it, e.g. a project tile. There's no 2D placeholder: the box
+ * stays empty until the 3D blob mounts (and without WebGL the readout still steps through boards).
  * Boards: public/data/surf-volume/iconic_boards.json. Range: profile_summary.json.
  */
 import iconicData from "../../../public/data/surf-volume/iconic_boards.json";
@@ -92,16 +93,7 @@ const boardList = resolved.map((r) => `${r.board.name} (${r.size.length}, ${r.si
 		role="img"
 		aria-label={`A translucent lime blob bounces and reshapes into iconic surfboards at true relative size, squeezing out or soaking up drops of goo to match each board's liters: ${boardList}. Drag to spin it; tap to skip ahead.`}
 		class:list={["relative z-10 w-full select-none", aspect, canvasClass]}
-	>
-		<!-- Static fallback: shown until WebGL mounts, and kept if it can't. -->
-		<svg data-fallback viewBox="0 0 560 300" class="absolute inset-0 h-full w-full" aria-hidden="true">
-			<g stroke="#111" stroke-width="6" stroke-linejoin="round">
-				<path d="M60 150 C 140 92, 420 92, 520 150 C 420 208, 140 208, 60 150 Z" fill="#ff8fcf" />
-				<path d="M60 150 L 520 150" stroke-width="3" />
-				<path d="M150 252 C 120 252, 112 212, 150 198 C 176 186, 222 192, 236 214 C 250 238, 214 256, 150 252 Z" fill="#c8ff3d" />
-			</g>
-		</svg>
-	</div>
+	></div>
 
 	{readout && (
 		<figcaption class="relative z-20 ml-auto mt-2 w-full max-w-[26rem] md:-mt-2">

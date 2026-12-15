@@ -11,6 +11,7 @@ export interface Source {
 
 const SRC = {
 	paint: { label: "PaintScratch, 1991 Toyota Truck colors", href: "https://www.paintscratch.com/touch_up_paint/Toyota/1991-Toyota-Truck.html" },
+	paintNames: { label: "ImportArchive, 1989-95 Toyota Truck paint colors", href: "https://importarchive.com/toyota/truck/1989-1995" },
 	belltech444: {
 		label: "Belltech 444 listing (Summit Racing)",
 		href: "https://www.summitracing.com/parts/bel-444sp",
@@ -107,12 +108,12 @@ export interface PaintOption extends Option {
 export const PAINTS: PaintOption[] = [
 	{
 		id: "3H7",
-		name: "Red",
+		name: "Cardinal Red",
 		spec: "1991 factory, code 3H7",
 		hex: "#c4262e",
 		metallic: false,
-		source: SRC.paint,
-		note: "Kyle's truck is a solid factory red, so this is the best guess for it; the door-jamb plate (C/TR) would confirm.",
+		source: SRC.paintNames,
+		note: "Kyle's truck is a solid factory red, and Cardinal Red is the only solid red Toyota offered on the 1991 truck (the other red, 3H4, is a pearl), so this is the best guess for it; the door-jamb plate (C/TR) would confirm.",
 	},
 	{ id: "138", name: "Slate Gray Metallic", spec: "1991 factory, code 138", hex: "#4f545a", metallic: true, source: SRC.paint },
 	{ id: "147", name: "Silver Metallic", spec: "1991 factory, code 147", hex: "#b8bcc0", metallic: true, source: SRC.paint },

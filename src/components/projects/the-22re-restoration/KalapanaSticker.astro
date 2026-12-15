@@ -1,0 +1,81 @@
+---
+/**
+ * Aloha Got Soul's "Slow down... I'm listening to Kalapana" bumper sticker, the one going on the truck,
+ * redrawn in code rather than copied from their product photo. It links to their product page.
+ *
+ * Measured from that photo, in a 714 x 238 frame (the sticker is 7.5 x 2.5 in, so 3:1):
+ * - Green #009e61, sampled from the photo; the ink is white.
+ * - "SLOW DOWN..." runs x 37-356 with a 27 px cap height and tilts up about 3.6 degrees to the right.
+ *   "I'M LISTENING TO" runs x 286-625, level, 23 px caps, baseline 89. The face is a heavy soft serif;
+ *   Fraunces at weight 900 with its SOFT axis up stands in for it, stretched to the measured widths.
+ * - The wordmark is Kalapana's own lettering, built from rings and bars, so it's drawn from those
+ *   rather than set in a font:
+ *   - Stroke 24.5. Rings have outer radius 37.5 and inner 13, centered on y 148. Ascenders reach y 84,
+ *     the baseline is 186 and the p's tail reaches 224.
+ *   - Each a is a ring with a slot cut below center on the right, beside its stem.
+ *   - The p is the same ring mirrored, with its stem running down to the tail.
+ *   - The n is a narrower arch (outer radius 32) on two stems.
+ *   - An a that joins the next letter does so with a bar along the baseline, and its stem's lower-left
+ *     corner is rounded off.
+ *   - The k is traced from the photo's outline.
+ */
+import "@fontsource-variable/fraunces/soft.css";
+
+const href = "https://alohagotsoul.com/products/slow-down-i-m-listening-to-kalapana-bumper-sticker";
+
+interface Props {
+	class?: string;
+}
+const { class: className = "" } = Astro.props;
+
+const GREEN = "#009e61";
+const R = 37.5;
+const CY = 148;
+const BASE = 186;
+// Every outline runs clockwise and every counter anticlockwise, so with the nonzero rule overlapping
+// strokes stay solid and only the counters open.
+const ring = (cx: number) => `M${cx - R} ${CY}a${R} ${R} 0 1 1 ${2 * R} 0a${R} ${R} 0 1 1 ${-2 * R} 0ZM${cx - 13} ${CY}a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z`;
+// a: ring, slot on the right below center, stem down the right side.
+const aShape = (cx: number) => `${ring(cx)}M${cx + 13.5} ${CY}H${cx + 38}V${BASE}H${cx + 13.5}Z`;
+const aSlot = (cx: number) => `M${cx + 4} ${CY}H${cx + 13.5}V${BASE + 1}H${cx + 4}Z`;
+// The rounded-off lower-left corner of a joining a's stem.
+const aJoinCorner = (cx: number) => `M${cx + 13.5} 163Q${cx + 13.5} ${BASE} ${cx + 36} ${BASE}V${BASE + 1}H${cx + 13}Z`;
+// p: ring, slot on the left below center, stem down the left side to the tail.
+const pShape = (cx: number) => `${ring(cx)}M${cx - 38} ${CY}H${cx - 13.5}V224H${cx - 38}Z`;
+const pSlot = (cx: number) => `M${cx - 13.5} ${CY}H${cx - 4}V${BASE + 1}H${cx - 13.5}Z`;
+// n: an arch of outer radius 32 on two stems.
+const nShape = (cx: number) => `M${cx - 32} ${BASE}V146A32 32 0 0 1 ${cx + 32} 146V${BASE}H${cx + 8}V146A8 8 0 0 0 ${cx - 8} 146V${BASE}Z`;
+const k =
+	"M53 83H79V128L86 127L90 126L93 123L95 120L96 117L97 113H119L119 117L118 120L117 123L115 126L113 129L110 132L107 135L106 138L109 141L111 144L114 147L116 150L118 153L120 156L121 159L122 162L123 165V186H99V168L98 165L97 162L95 159L92 156L88 153L79 152V186H53Z";
+const A = [168.5, 291, 464, 625];
+const P = 379.5;
+const N = 546.5;
+const ink = [
+	k,
+	"M220 84H244V186H220Z", // l
+	...A.map(aShape),
+	pShape(P),
+	nShape(N),
+	// Baseline bars from each joining a to the next stem: a to l, a to p, a to n.
+	"M205 159H221V186H205Z",
+	"M328 160H343V186H328Z",
+	"M501 159H516V186H501Z",
+].join("");
+const cuts = [...A.map(aSlot), pSlot(P), ...[A[0], A[1], A[2]].map(aJoinCorner)].join("");
+---
+
+<a
+	href={href}
+	class:list={["kalapana-sticker raw-box raw-press block overflow-hidden rounded-[3px]", className]}
+	aria-label="Slow down... I'm listening to Kalapana: the bumper sticker, from Aloha Got Soul"
+>
+	<svg viewBox="0 0 714 238" class="block h-auto w-full" aria-hidden="true">
+		<rect width="714" height="238" fill={GREEN}></rect>
+		<g fill="#fff" font-family="'Fraunces Variable', ui-serif, Georgia, serif" font-weight="900" style="font-variation-settings: 'SOFT' 100">
+			<text x="37" y="63" font-size="40" textLength="319" lengthAdjust="spacingAndGlyphs" transform="rotate(-3.6 37 63)">SLOW DOWN...</text>
+			<text x="286" y="89" font-size="33" textLength="339" lengthAdjust="spacingAndGlyphs">I’M LISTENING TO</text>
+			<path d={ink}></path>
+		</g>
+		<path d={cuts} fill={GREEN}></path>
+	</svg>
+</a>

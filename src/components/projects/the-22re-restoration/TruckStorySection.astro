@@ -3,19 +3,31 @@ import { getCollection, render } from "astro:content";
 import SectionOpener from "../../editorial/SectionOpener.astro";
 import FactFile from "../../editorial/FactFile.astro";
 import PullQuote from "../../editorial/PullQuote.astro";
+import KalapanaSticker from "./KalapanaSticker.astro";
 
 const entries = await getCollection("truckLog");
 const storyEntry = entries.find((entry) => entry.data.system === "story");
 const rendered = storyEntry ? await render(storyEntry) : null;
 const Content = rendered?.Content;
 
-// Every row is stated in the story itself; the box only gathers them.
+// The truck's specs, then what the story says about it. Sources:
+// - Year, trim, drive and bed are Kyle's.
+// - The 13.7 gallon tank is Toyota's for the 2WD regular-cab short bed, chassis code RN80 (Toyota's
+//   tank diagram; ImportArchive's 1989-95 chart has RN80 as the 22R-E regular-cab short bed).
+// - The paint is a best guess. Kyle's truck is a solid factory red, and Cardinal Red (3H7) is the
+//   only solid red ImportArchive lists for the 1991 US truck; Medium Red Pearl (3H4) is the other red.
+//   The C/TR code on the driver's door jamb would confirm it.
+//   https://importarchive.com/toyota/truck/1989-1995
+// - The rest comes from the story.
 const facts = [
-	{ k: "Truck", v: "Early-'90s Toyota Pickup" },
-	{ k: "Engine", v: "22R-E" },
+	{ k: "Truck", v: "1991 Toyota Pickup" },
+	{ k: "Trim", v: "DLX" },
+	{ k: "Drive", v: "2WD" },
+	{ k: "Bed", v: "Standard bed, 6 ft" },
+	{ k: "Engine", v: "22R-E, 2.4 L fuel-injected four" },
+	{ k: "Fuel tank", v: "13.7 gal" },
+	{ k: "Paint", v: "Likely Cardinal Red (3H7)" },
 	{ k: "Home", v: "Hilo, Hawai'i" },
-	{ k: "First sold by", v: "My father-in-law, early in his career" },
-	{ k: "His years at Toyota", v: "35+" },
 	{ k: "Weekly drive", v: "Coffee and a cruise through Keaukaha" },
 	{ k: "Needs", v: "Fuel tank, paint, bumpers tied on with rope" },
 	{ k: "Runs", v: "Perfectly fine" },
@@ -33,16 +45,17 @@ const facts = [
 	<div class="mx-auto mt-14 grid max-w-7xl grid-cols-1 gap-12 px-6 md:grid-cols-12 md:px-12">
 		<div class="mag md:col-span-7">{Content && <Content />}</div>
 		<aside class="md:col-span-4 md:col-start-9" aria-label="About the truck">
-			<div class="space-y-10 md:sticky md:top-24">
-				<FactFile rows={facts} tone="ink" note="Every line above comes from the story." />
+			<div class="space-y-8 md:sticky md:top-24">
+				<FactFile
+					rows={facts}
+					tone="ink"
+					note="Specs from Kyle and Toyota's catalog. Paint is unconfirmed: 3H7 was 1991's only solid red. The rest is from the story."
+				/>
 				<figure class="flex flex-col items-center gap-3">
-					<div
-						class="raw-box shadow-hard rounded-md bg-spot px-5 py-3 text-center font-extrabold uppercase leading-tight text-black"
-						style="transform: rotate(-4deg)"
-					>
-						Slow down, I'm listening to Kalapana
+					<div class="w-full max-w-[18rem]" style="transform: rotate(-4deg)">
+						<KalapanaSticker />
 					</div>
-					<figcaption class="font-mono text-[10px] uppercase">↑ The bumper sticker it's getting</figcaption>
+					<figcaption class="font-mono text-center text-[10px] uppercase">↑ Its bumper sticker, from Aloha Got Soul</figcaption>
 				</figure>
 			</div>
 		</aside>

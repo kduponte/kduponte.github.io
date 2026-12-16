@@ -41,6 +41,6 @@ export function costBySystem(entries: TruckLogEntry[]): SystemCost[] {
 		.sort((a, b) => b.cost - a.cost);
 }
 
-export function chronological(entries: TruckLogEntry[]): TruckLogEntry[] {
+export function chronological<T extends TruckLogEntry>(entries: T[]): T[] {
 	return [...entries].sort((a, b) => a.date.getTime() - b.date.getTime());
 }

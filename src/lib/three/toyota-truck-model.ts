@@ -178,6 +178,8 @@ const BED_FLOOR_Y = 0.665;
 const DOOR_FRONT_X = 0.62;
 const DOOR_BACK_X = -0.5;
 const DOOR_BOTTOM_Y = 0.38;
+/** The post between the triangular vent window and the roll-down glass, placed from photos of a 1990 regular cab. */
+const VENT_POST_X = 0.3;
 /** Width of the hood's raised center section. */
 const HOOD_BULGE_W = 0.74;
 
@@ -775,28 +777,39 @@ export function buildToyotaTruck(colors: TruckColors = DEFAULT_TRUCK_COLORS, opt
 	add(body, slab(cabLen, CAB_FLOOR_Y - AXLE_Y, BODY_HALF_W * 2 - 0.1, 0.02, 0.01), trimMat, [cabMidX, (AXLE_Y + CAB_FLOOR_Y) / 2, 0], {
 		outline: 0,
 	});
-	/** Door pivots on their front hinges, right then left; filled in further down. */
 	/**
-	 * The door mirror, bolted to the door as on the 1989-95 pickup: a black sail plate filling the front
-	 * corner of the side window at the belt line, an arm out from it, and the head. `to` maps model
-	 * coordinates into the parent's (the door's own, when the doors open).
+	 * The door window's only post: thin, black and upright, from the sill to where it meets the windshield
+	 * pillar. It cuts off the triangular vent window in front; behind it is one roll-down pane.
+	 * `to` maps model coordinates into the parent's (the door's own, when the doors open).
+	 */
+	const ventPost = (side: 1 | -1, parent: Object3D, to: (x: number, y: number, z: number) => [number, number, number]) => {
+		// The window's front edge runs up the windshield rake from (0.6, sill) to (0.13, 1.56).
+		const sill = BELT_Y + 0.01;
+		const top = sill + ((0.6 - VENT_POST_X) / (0.6 - 0.13)) * (1.56 - sill);
+		const post = add(parent, slab(0.024, top - sill, 0.04, 0.008, 0.004), trimMat, to(VENT_POST_X, (sill + top) / 2, side * 0.77), { outline: 0.004 });
+		post.name = "vent-post";
+	};
+	/**
+	 * The door mirror. Doors with a vent window carry it on the skin just below the glass, behind the vent
+	 * post, so the triangle stays clear: a foot, an arm up and out, and a head wider than it is tall.
 	 */
 	const mirror = (side: 1 | -1, parent: Object3D, to: (x: number, y: number, z: number) => [number, number, number]) => {
 		const g = new Group();
 		g.name = "mirror";
 		parent.add(g);
-		// The window's front edge runs up the windshield rake from (0.6, belt line) toward (0.13, 1.56).
-		const glassEdgeX = (y: number) => 0.6 - ((y - BELT_Y - 0.01) / (1.56 - BELT_Y - 0.01)) * (0.6 - 0.13);
-		const sailTop = BELT_Y + 0.14;
-		const sail = new Shape([new Vector2(0.6, BELT_Y + 0.005), new Vector2(0.42, BELT_Y + 0.005), new Vector2(0.42, sailTop), new Vector2(glassEdgeX(sailTop), sailTop)]);
-		add(g, extrude(sail, 0.02, 0.004, false), trimMat, to(0, 0, side * 0.785), { outline: 0.006 });
-		const armY = BELT_Y + 0.08;
-		const armX = 0.5;
-		const [armIn, armOut] = [0.79, 0.95];
-		add(g, slab(0.05, 0.04, armOut - armIn, 0.015, 0.006), trimMat, to(armX, armY, side * (armIn + armOut) / 2), { outline: 0 });
-		add(g, slab(0.07, 0.22, 0.12, 0.03, 0.012), trimMat, to(armX, armY + 0.07, side * (armOut + 0.05)), { outline: 0.02 });
+		const x = VENT_POST_X - 0.06;
+		const [footY, footZ] = [0.925, BODY_HALF_W + 0.005];
+		const [headY, headZ] = [1.085, 0.96];
+		add(g, slab(0.08, 0.08, 0.04, 0.02, 0.008), trimMat, to(x, footY, side * footZ), { outline: 0.006 });
+		const [riseY, runZ] = [headY - 0.04 - footY, headZ - 0.05 - footZ];
+		add(g, slab(0.045, Math.hypot(riseY, runZ) + 0.02, 0.04, 0.015, 0.008), trimMat, to(x, footY + riseY / 2, side * (footZ + runZ / 2)), {
+			rot: [side * Math.atan2(runZ, riseY), 0, 0],
+			outline: 0.006,
+		});
+		add(g, slab(0.07, 0.15, 0.2, 0.03, 0.012), trimMat, to(x, headY, side * headZ), { outline: 0.02 });
 	};
 
+	/** Door pivots on their front hinges, right then left; filled in further down. */
 	const doors: Group[] = [];
 	pair((side) => {
 		if (!openable) {
@@ -805,6 +818,7 @@ export function buildToyotaTruck(colors: TruckColors = DEFAULT_TRUCK_COLORS, opt
 			});
 			// Black belt molding along the window sill.
 			add(body, slab(cabLen, 0.025, 0.1, 0.01, 0.006), trimMat, [cabMidX, BELT_Y + 0.005, side * (BODY_HALF_W - 0.04)], { outline: 0 });
+			ventPost(side, body, (x, y, z) => [x, y, z]);
 			mirror(side, body, (x, y, z) => [x, y, z]);
 			return;
 		}
@@ -827,8 +841,7 @@ export function buildToyotaTruck(colors: TruckColors = DEFAULT_TRUCK_COLORS, opt
 		// The crease across the door skin, matching the fender's and the bed's.
 		add(door, slab(doorLen, 0.022, 0.014, 0.008, 0.005), creaseMat, at(doorMidX, 0.805, side * (BODY_HALF_W + 0.004)), { outline: 0 });
 		add(door, slab(doorLen, 0.012, 0.008, 0.004, 0.002), creaseShadowMat, at(doorMidX, 0.788, side * (BODY_HALF_W + 0.002)), { outline: 0 });
-		// Window frame divider and the door glass, in the front-window tint.
-		add(door, slab(0.045, 0.6, 0.05, 0.015, 0.008), bodyMat, at(-0.2, (BELT_Y + 1.58) / 2, side * 0.77), { outline: 0.02 });
+		// The door glass, in the front-window tint, and the vent window's post.
 		const doorGlass = new Shape();
 		doorGlass.moveTo(0.6, BELT_Y + 0.01);
 		doorGlass.lineTo(0.13, 1.56);
@@ -846,6 +859,7 @@ export function buildToyotaTruck(colors: TruckColors = DEFAULT_TRUCK_COLORS, opt
 		sash(0.6, BELT_Y + 0.01, 0.13, 1.56);
 		sash(0.13, 1.56, -0.48, 1.56);
 		sash(-0.48, 1.56, -0.48, BELT_Y + 0.01);
+		ventPost(side, door, at);
 		// The mirror rides on the door, so it swings out with it.
 		mirror(side, door, at);
 		// Inside: trim panel, armrest, door pull.
@@ -1017,15 +1031,11 @@ export function buildToyotaTruck(colors: TruckColors = DEFAULT_TRUCK_COLORS, opt
 	}
 	// Roof, slightly proud of the glass.
 	add(body, slab(0.8, 0.06, 1.62, 0.03, 0.02), bodyMat, [-0.19, 1.6, 0], { outline: OUTLINE });
-	// Sliding rear window: black frame along the raked rear glass, slider rails and a center latch.
+	// One solid back window, no slider: just its black rubber along the top and bottom of the raked glass.
 	const rearRake = -0.165;
 	const rearGlassX = (y: number) => -0.6 + ((y - BELT_Y) / (1.58 - BELT_Y)) * 0.1 - 0.012;
 	add(body, slab(0.025, 0.025, 1.42, 0.008, 0.004), trimMat, [rearGlassX(BELT_Y + 0.03), BELT_Y + 0.03, 0], { outline: 0 });
 	add(body, slab(0.025, 0.025, 1.42, 0.008, 0.004), trimMat, [rearGlassX(1.55), 1.55, 0], { outline: 0 });
-	for (const z of [-0.26, 0.26]) {
-		add(body, slab(0.025, 0.55, 0.025, 0.008, 0.004), trimMat, [rearGlassX(1.29), 1.29, z], { rot: [0, 0, rearRake], outline: 0 });
-	}
-	add(body, slab(0.02, 0.05, 0.05, 0.01, 0.004), silverMat, [rearGlassX(1.29) - 0.005, 1.29, 0], { rot: [0, 0, rearRake], outline: 0 });
 	if (options.rack === "rollbar") {
 		// Tube roll bar standing on the bed rails just behind the cab, braced back to the rails, with four
 		// 6-inch KC Daylighters on top in KC's yellow covers (black logo), its black ones (white logo), or none.
@@ -1758,8 +1768,6 @@ export function buildToyotaTruck(colors: TruckColors = DEFAULT_TRUCK_COLORS, opt
 		});
 		add(body, slab(0.09, 0.62, 0.07, 0.02, 0.01), bodyMat, [-0.55, (BELT_Y + 1.58) / 2, side * 0.77], { rot: [0, 0, -0.165] });
 		if (!openable) {
-			// Door window frame divider.
-			add(body, slab(0.045, 0.6, 0.05, 0.015, 0.008), bodyMat, [-0.2, (BELT_Y + 1.58) / 2, side * 0.77], { outline: 0.02 });
 			// Door seams and handle.
 			for (const x of [DOOR_FRONT_X, DOOR_BACK_X]) {
 				add(body, slab(0.022, 0.52, 0.02, 0.008, 0.004), trimMat, [x, 0.7, side * (BODY_HALF_W + 0.012)], { outline: 0 });

@@ -508,7 +508,7 @@ describe("buildToyotaTruck with builder options", () => {
 			expect(box.max.z, kinds[i]).toBeGreaterThan(0.735 - OUTLINE_SMALL - 0.03);
 			expect(box.min.y, kinds[i]).toBeGreaterThan(capTop + OUTLINE_SMALL);
 			expect(box.min.y, kinds[i]).toBeLessThan(capTop + OUTLINE_SMALL + 0.04);
-			// All on the passenger side's fixed pane, outboard of the slider's frame at 0.26 m.
+			// All on the passenger side of the glass, clear of the middle.
 			expect(box.min.z, kinds[i]).toBeGreaterThan(0.26);
 		}
 		// Drawn 1.5x real size: the 3.75 in flag is 5.6 in across on the glass.
@@ -619,7 +619,37 @@ describe("buildToyotaTruck with builder options", () => {
 		}
 	});
 
-	it("mounts each mirror on its door at the window's front corner, and swings it out with the door", () => {
+	it("has a triangular vent window and one roll-down pane in each door, and one solid back window", () => {
+		for (const openable of [false, true]) {
+			const t = buildToyotaTruck(undefined, { openable });
+			t.group.updateMatrixWorld(true);
+			const posts = t.parts.filter((p) => p.name === "vent-post").map((p) => new Box3().setFromObject(p));
+			expect(posts).toHaveLength(2);
+			expect(posts[0].min.z * posts[1].min.z).toBeLessThan(0); // one per door
+			for (const b of posts) {
+				// It stands on the sill in the front third of the window (0.6 to -0.48 m) and stops at the
+				// raked windshield pillar, well short of the roof: that makes the vent a triangle.
+				expect(b.min.x).toBeGreaterThan(0.24);
+				expect(b.max.x).toBeLessThan(0.6);
+				expect(b.min.y).toBeLessThan(1.0);
+				expect(b.max.y).toBeGreaterThan(1.2);
+				expect(b.max.y).toBeLessThan(1.45);
+			}
+			// Nothing else opaque stands across the glass: no rear panel's post in the door, no slider in the back.
+			const uprights = t.parts.filter((p) => {
+				if ((p.material as MeshStandardMaterial).transparent || p.name === "vent-post") return false;
+				const b = new Box3().setFromObject(p);
+				if (b.min.y > 1.15 || b.max.y < 1.4) return false;
+				const inDoor = Math.min(Math.abs(b.min.z), Math.abs(b.max.z)) > 0.7 && Math.max(Math.abs(b.min.z), Math.abs(b.max.z)) < 0.83 && b.min.x > -0.4 && b.max.x < 0.24;
+				const inBack = Math.abs(b.min.z) < 0.7 && Math.abs(b.max.z) < 0.7 && b.max.x < -0.45 && b.min.x > -0.7;
+				return inDoor || inBack;
+			});
+			expect(uprights).toHaveLength(0);
+			t.dispose();
+		}
+	});
+
+	it("mounts each mirror on its door skin behind the vent window, and swings it out with the door", () => {
 		for (const openable of [false, true]) {
 			const t = buildToyotaTruck(undefined, { openable });
 			t.group.updateMatrixWorld(true);
@@ -628,9 +658,11 @@ describe("buildToyotaTruck with builder options", () => {
 			expect(mirrors).toHaveLength(2);
 			for (const m of mirrors) {
 				const box = new Box3().setFromObject(m);
-				// It reaches in to the side glass (0.765 m out) and down to the belt line (0.98 m), so nothing floats.
-				expect(Math.min(Math.abs(box.min.z), Math.abs(box.max.z))).toBeLessThan(0.78);
-				expect(box.min.y).toBeLessThan(0.99);
+				// Its foot sinks into the door skin (0.815 m out) below the belt line (0.98 m), so nothing floats.
+				expect(Math.min(Math.abs(box.min.z), Math.abs(box.max.z))).toBeLessThan(0.815);
+				expect(box.min.y).toBeLessThan(0.94);
+				// It stays behind the vent post (0.3 m), so the triangle is clear.
+				expect(box.max.x).toBeLessThan(0.3);
 				// And it sticks out past the body (0.82 m) where the driver can see it.
 				expect(Math.max(Math.abs(box.min.z), Math.abs(box.max.z))).toBeGreaterThan(1.0);
 			}

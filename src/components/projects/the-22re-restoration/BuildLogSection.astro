@@ -38,7 +38,7 @@ const cost = totalCost(mapped);
 const hours = totalHours(mapped);
 // Never show a $0 or a 0 that only means "not written down yet": name what's missing instead.
 const missing = missingFigures(mapped);
-const pending = [missing.prices > 0 && "part prices", missing.hours > 0 && "hours"].filter(Boolean).join(" and ");
+const pending = [missing.prices > 0 && (cost > 0 ? "some part prices" : "part prices"), missing.hours > 0 && "hours"].filter(Boolean).join(" and ");
 const headline = cost > 0 ? formatCurrency(cost) : sessions;
 const details = [
 	cost > 0 && "spent so far",
@@ -92,10 +92,13 @@ function formatCurrency(value: number): string {
 					)}
 					{entry.parts.length > 0 && (
 						<div class="mt-5 max-w-[70ch] border-t-2 border-black pt-3">
-							<p class="font-mono text-xs uppercase">New parts</p>
+							<p class="flex justify-between gap-4 font-mono text-xs uppercase">
+								<span>New parts</span>
+								{entry.parts.some((part) => part.cost !== undefined) && <span>Paid, with tax</span>}
+							</p>
 							<ul class="mt-2 space-y-1 text-sm text-ink-soft">
 								{entry.parts.map((part) => (
-									<li class="flex justify-between">
+									<li class="flex justify-between gap-4">
 										<span>{part.name}</span>
 										{part.cost !== undefined && <span class="font-mono">{formatCurrency(part.cost)}</span>}
 									</li>

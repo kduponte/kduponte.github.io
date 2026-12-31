@@ -4,11 +4,13 @@ title: "Got the keys, swapped the gas tank, took it for a drive"
 system: "fuel"
 parts:
   - name: "Gas tank"
-  - name: "Fuel pump (Denso, meant for a 1992 truck)"
-  - name: "Fuel pump hanger"
+  # Costs are what was charged: tax included, coupon taken off.
+  - name: "Fuel pump (Denso 951-0001, made for 1992–95 trucks)"
+    cost: 35.99
+  - name: "Fuel pump hanger with gasket kit (genuine Toyota)"
+    cost: 207.01
   - name: "Fuel filler hose"
   - name: "Breather hose"
-  - name: "Gaskets"
 hours: 0
 people: ["Kyle", "Jun"]
 ---

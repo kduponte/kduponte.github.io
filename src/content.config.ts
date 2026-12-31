@@ -40,7 +40,8 @@ const truckLog = defineCollection({
 			.array(
 				z.object({
 					name: z.string(),
-					cost: z.number(),
+					/** Left out until there's a receipt; the log says prices are missing rather than showing $0. */
+					cost: z.number().optional(),
 				}),
 			)
 			.default([]),

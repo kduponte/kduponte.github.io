@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chronological, costBySystem, entryCost, totalCost, totalHours, type TruckLogEntry } from "../../src/lib/truck-log/aggregate";
+import { chronological, costBySystem, entryCost, missingFigures, totalCost, totalHours, type TruckLogEntry } from "../../src/lib/truck-log/aggregate";
 
 const ENTRIES: TruckLogEntry[] = [
 	{
@@ -68,5 +68,30 @@ describe("chronological", () => {
 		const copy = [...ENTRIES];
 		chronological(ENTRIES);
 		expect(ENTRIES).toEqual(copy);
+	});
+});
+
+describe("missingFigures", () => {
+	const unpriced: TruckLogEntry = {
+		date: new Date("2026-09-01"),
+		title: "Fuel pump",
+		system: "fuel",
+		parts: [{ name: "Pump" }, { name: "Strainer", cost: 4 }],
+		hours: 0,
+		people: ["Kyle"],
+	};
+
+	it("counts parts with no price and repair sessions with no hours", () => {
+		expect(missingFigures([...ENTRIES, unpriced])).toEqual({ prices: 1, hours: 1 });
+	});
+
+	it("is empty when everything is logged; a story entry has no hours to miss", () => {
+		expect(missingFigures(ENTRIES)).toEqual({ prices: 0, hours: 0 });
+	});
+
+	it("leaves unpriced parts out of the totals instead of breaking them", () => {
+		expect(entryCost(unpriced)).toBe(4);
+		expect(totalCost([...ENTRIES, unpriced])).toBe(239);
+		expect(costBySystem([unpriced])).toEqual([{ system: "fuel", cost: 4 }]);
 	});
 });

@@ -6,13 +6,14 @@ export interface TruckLogEntry {
 	date: Date;
 	title: string;
 	system: string;
-	parts: { name: string; cost: number }[];
+	/** `cost` is left out until the price is known. */
+	parts: { name: string; cost?: number }[];
 	hours: number;
 	people: string[];
 }
 
 export function entryCost(entry: TruckLogEntry): number {
-	return entry.parts.reduce((sum, part) => sum + part.cost, 0);
+	return entry.parts.reduce((sum, part) => sum + (part.cost ?? 0), 0);
 }
 
 export function totalCost(entries: TruckLogEntry[]): number {
@@ -21,6 +22,14 @@ export function totalCost(entries: TruckLogEntry[]): number {
 
 export function totalHours(entries: TruckLogEntry[]): number {
 	return entries.reduce((sum, entry) => sum + entry.hours, 0);
+}
+
+/** What the totals leave out: parts with no price yet, and repair sessions with no hours logged. */
+export function missingFigures(entries: TruckLogEntry[]): { prices: number; hours: number } {
+	return {
+		prices: entries.reduce((n, entry) => n + entry.parts.filter((part) => part.cost === undefined).length, 0),
+		hours: entries.filter((entry) => entry.system !== "story" && entry.hours === 0).length,
+	};
 }
 
 export interface SystemCost {
